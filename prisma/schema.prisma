@@ -1,0 +1,249 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id          String    @id @default(cuid())
+  email       String    @unique
+  name        String
+  password    String
+  role        String    @default("USER")
+  company     String?
+  isActive    Boolean   @default(true)
+  lastLoginAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Project {
+  id        String   @id @default(cuid())
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  jobs      Job[]
+}
+
+model Job {
+  id                    String   @id @default(cuid())
+  projectId             String
+  project               Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  egitimKademesi        String
+  icerikTuru            String
+  sinifDuzeyi           Int
+  mebKazanimYili        String
+  mebKaynak             String
+  projeKodu             String   @default("SORU")
+  magentaOtomatik       Boolean  @default(false)
+  imlaDuzeltme          Boolean  @default(false)
+  acikUcluOtomatikCevap Boolean  @default(false)
+  sirkumfleksDuzeltme   Boolean  @default(false)
+  sirkumfleksWhitelist  String?
+  secenekSayisi         Int?
+  dereceOtomatikEkle    Boolean  @default(false)
+  greekFontmap          Boolean  @default(false)
+  pdfToplamSayfa        Int?
+  status                String   @default("ACTIVE")
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+  pages                 Page[]
+}
+
+model Page {
+  id             String   @id @default(cuid())
+  jobId          String
+  job            Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  sayfaIndex     Int
+  basiliSayfaNo  String?
+  onizlemeDurumu String   @default("BEKLIYOR")
+  islemeDurumu   String   @default("BEKLIYOR")
+  soruSayisi     Int?
+  yogunluk       String?
+  haritaNotu     String?
+  secenekTipleri String?
+  output         String?
+  errorCode      String?
+  errorDetails   String?
+  tipDagilimi    String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([jobId, sayfaIndex])
+}
+
+// ============================================================
+// Editor Engine Models (Module 2)
+// ============================================================
+
+model EditorSession {
+  id              String   @id @default(cuid())
+  projectId       String?
+
+  // G0 Config
+  level           String
+  grade           String
+  subject         String
+  subjectLabel    String
+  pdfType         String
+  pdfTypeLabel    String
+  testMode        String   @default("PASIF")
+  reportMode      Int      @default(1)
+  dimension       String   @default("A4")
+
+  // Document
+  docId           String?
+  fileName        String?
+  totalPages      Int?
+  docMapData      String?
+  docMapLocked    Boolean  @default(false)
+
+  // Current page
+  currentPageId       String?
+  currentPageIndex    Int?
+  currentFingerprint  String?
+  mebYear             String?
+  answerType          String?
+  pageLocked          Boolean  @default(false)
+
+  // Progress
+  currentLayer        String   @default("SETUP")
+  currentPhase        String?
+  completedLayers     String?
+  firstReportGate     String?
+  firstReportReleased Boolean  @default(false)
+
+  // Status
+  status          String   @default("ACTIVE")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  // Relations
+  buffers         EditorBuffer[]
+  pageHistory     EditorPageHistory[]
+  pages           EditorPage[]
+}
+
+model EditorBuffer {
+  id          String   @id @default(cuid())
+  sessionId   String
+  session     EditorSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  layer       String
+  data        String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([sessionId, layer])
+}
+
+model EditorPageHistory {
+  id          String   @id @default(cuid())
+  sessionId   String
+  session     EditorSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  pageId      String
+  pageIndex   Int
+  score       Int?
+  hasCritical Boolean  @default(false)
+  decision    String?
+  summaryNote String?
+  dumpData    String?
+  timestamp   DateTime @default(now())
+}
+
+model EditorPage {
+  id            String   @id @default(cuid())
+  sessionId     String
+  session       EditorSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  pageIndex     Int
+  imageData     String?
+  imageMimeType String?
+
+  @@unique([sessionId, pageIndex])
+}
+
+// ============================================================
+// Sekil Engine Models (Module 3)
+// ============================================================
+
+model SekilSession {
+  id              String   @id @default(cuid())
+
+  // Config
+  level           String   // ANAOKULU | ILKOKUL | ORTAOKUL | LISE
+  subject         String
+  subjectLabel    String
+  textPolicy      String   @default("NO_TEXT") // NO_TEXT | SHORT_LABEL | INSTRUCTION
+  minFontSize     Int?
+  aspectRatio     String   @default("1:1") // 1:1 | 16:9 | 9:16 | AUTO
+  layoutType      String   @default("SINGLE_COLUMN")
+  usage           String   @default("SCREEN") // SCREEN | PRINT
+
+  // Stil
+  selectedStyleId       String?
+  selectedStyleTokenSet String?
+  styleSource           String?  // SYSTEM_MENU | USER_IMAGE | USER_PROMPT
+  userStylePrompt       String?
+
+  // Kompozisyon giris
+  compositionInput  String   // TEXT | IMAGE | HANDWRITING
+  inputText         String?  // Metin olarak verilen kompozisyon
+  inputImageData    String?  // base64 gorsel
+
+  // Analiz
+  analysisData      String?  // JSON: FAZ-READ veya FAZ-HW sonucu
+  compositionType   String?  // TYPE_SCHEMA | TYPE_SINGLE_OBJECT | TYPE_SCENE
+  systemType        String?  // OPEN | CLOSED | SEMI_OPEN | N/A
+  experimentCheckPassed Boolean?
+
+  // Kompozisyon
+  cvpData           String?  // JSON: A/B/C varyantlari
+  selectedVariant   String?  // A | B | C
+  lockedComposition String?
+
+  // Render
+  internalPrompt    String?  // Gemini'ye gonderilen ic prompt
+
+  // Ilerleme
+  currentPhase      String   @default("SETUP")
+  completedPhases   String?  // JSON: string[]
+
+  // Durum
+  status            String   @default("ACTIVE")
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  // Iliskiler
+  buffers           SekilBuffer[]
+  images            SekilImage[]
+}
+
+model SekilBuffer {
+  id        String   @id @default(cuid())
+  sessionId String
+  session   SekilSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  phase     String   // faz_read | faz_hw | cvp | eval | groa
+  data      String   // JSON
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([sessionId, phase])
+}
+
+model SekilImage {
+  id              String   @id @default(cuid())
+  sessionId       String
+  session         SekilSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  version         Int      @default(1)
+  imageData       String?  // base64
+  imageMimeType   String?
+  internalPrompt  String?  // bu gorsel icin kullanilan prompt
+  createdAt       DateTime @default(now())
+
+  @@unique([sessionId, version])
+}
