@@ -714,7 +714,7 @@ export default function WorkspaceClient({ job, projectId }: WorkspaceClientProps
         </div>
 
         {/* Sağ Panel */}
-        <div className="w-96 flex flex-col flex-shrink-0">
+        <div className="w-96 flex flex-col flex-shrink-0 overflow-hidden">
           {/* Çıktı araç çubuğu */}
           <div className="p-3 border-b flex items-center justify-between flex-shrink-0">
             <span className="text-sm font-medium">Çıktı</span>

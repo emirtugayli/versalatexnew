@@ -12,6 +12,7 @@ export default function AnalysisProgress() {
   const { sessionId, flowState, setCurrentRunningLayer } = useEditorStore();
   const [polledLayer, setPolledLayer] = useState<string | null>(null);
   const [polledPhase, setPolledPhase] = useState<string | null>(null);
+  const [polledAiModel, setPolledAiModel] = useState<string | null>(null);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
@@ -24,6 +25,7 @@ export default function AnalysisProgress() {
         const data = await res.json();
         setPolledLayer(data.currentLayer);
         setPolledPhase(data.currentPhase);
+        setPolledAiModel(data.aiModel || null);
         setCurrentRunningLayer(data.currentLayer);
       } catch {
         // polling failure — silently ignore
@@ -47,7 +49,14 @@ export default function AnalysisProgress() {
 
   return (
     <div className="space-y-5">
-      <h3 className="text-sm font-medium">Analiz Devam Ediyor</h3>
+      <h3 className="text-sm font-medium">
+        Analiz Devam Ediyor
+        {polledAiModel && polledAiModel !== 'gemini' && (
+          <span className="text-xs text-muted-foreground ml-2">
+            ({polledAiModel === 'gpt' ? 'GPT-4.1' : 'Hibrit'})
+          </span>
+        )}
+      </h3>
 
       <Progress value={progressPercent} className="h-2" />
 

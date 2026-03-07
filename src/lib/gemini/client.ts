@@ -6,6 +6,13 @@ import {
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY ?? "");
 
+const SAFETY_SETTINGS = [
+  { category: HarmCategory.HARM_CATEGORY_HARASSMENT, threshold: HarmBlockThreshold.BLOCK_ONLY_HIGH },
+  { category: HarmCategory.HARM_CATEGORY_HATE_SPEECH, threshold: HarmBlockThreshold.BLOCK_ONLY_HIGH },
+  { category: HarmCategory.HARM_CATEGORY_SEXUALLY_EXPLICIT, threshold: HarmBlockThreshold.BLOCK_ONLY_HIGH },
+  { category: HarmCategory.HARM_CATEGORY_DANGEROUS_CONTENT, threshold: HarmBlockThreshold.BLOCK_ONLY_HIGH },
+];
+
 export interface GeminiImageInput {
   base64: string;
   mimeType: string;
@@ -29,24 +36,7 @@ export async function callGemini(
       temperature: 0.1,
       maxOutputTokens: 8192,
     },
-    safetySettings: [
-      {
-        category: HarmCategory.HARM_CATEGORY_HARASSMENT,
-        threshold: HarmBlockThreshold.BLOCK_ONLY_HIGH,
-      },
-      {
-        category: HarmCategory.HARM_CATEGORY_HATE_SPEECH,
-        threshold: HarmBlockThreshold.BLOCK_ONLY_HIGH,
-      },
-      {
-        category: HarmCategory.HARM_CATEGORY_SEXUALLY_EXPLICIT,
-        threshold: HarmBlockThreshold.BLOCK_ONLY_HIGH,
-      },
-      {
-        category: HarmCategory.HARM_CATEGORY_DANGEROUS_CONTENT,
-        threshold: HarmBlockThreshold.BLOCK_ONLY_HIGH,
-      },
-    ],
+    safetySettings: SAFETY_SETTINGS,
   });
 
   const result = await model.generateContent({
@@ -84,14 +74,17 @@ export async function callGemini(
 // Sadece metin tabanlı çağrı (harita analizi gibi)
 export async function callGeminiTextOnly(
   userMessage: string,
-  image?: GeminiImageInput
+  image?: GeminiImageInput,
+  systemInstruction?: string
 ): Promise<GeminiCallResult> {
   const model = genAI.getGenerativeModel({
     model: "gemini-2.5-flash",
     generationConfig: {
       temperature: 0.1,
-      maxOutputTokens: 1024,
+      maxOutputTokens: 8192,
     },
+    safetySettings: SAFETY_SETTINGS,
+    ...(systemInstruction ? { systemInstruction } : {}),
   });
 
   const result = await model.generateContent({
@@ -109,6 +102,13 @@ export async function callGeminiTextOnly(
   });
 
   const response = result.response;
+
+  if (response.promptFeedback?.blockReason) {
+    throw new Error(
+      `Gemini içerik engellendi: ${response.promptFeedback.blockReason}`
+    );
+  }
+
   const text = response.text();
   const usage = response.usageMetadata;
 

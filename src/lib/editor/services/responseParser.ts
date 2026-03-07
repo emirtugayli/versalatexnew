@@ -10,6 +10,18 @@ import type { LayerResult, Finding, LayerSummary } from '../types';
  * 4. Hepsi başarısızsa ERROR döndür
  */
 export function parseEditorResponse(rawText: string, expectedLayer: string): LayerResult {
+  // 0. Boş/null response kontrolü
+  if (!rawText || rawText.trim() === '') {
+    console.error(`[Editor] ${expectedLayer}: AI modelinden boş yanıt alındı`);
+    return {
+      status: 'ERROR',
+      layer: expectedLayer,
+      findings: [],
+      summary: { critical: 0, total: 0 },
+      error: 'AI modelinden boş yanıt',
+    };
+  }
+
   // 1. Direkt JSON parse
   const directParsed = tryDirectParse(rawText);
   if (directParsed) return validateAndNormalize(directParsed, expectedLayer);

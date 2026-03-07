@@ -5,7 +5,7 @@ import {
 } from "@google/generative-ai";
 import type { GeminiTextCallResult, SekilImageInput } from '../types';
 
-const SEKIL_TEXT_MODEL = 'gemini-2.5-flash';
+const SEKIL_TEXT_MODEL = 'gemini-3-flash-preview';
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY ?? "");
 

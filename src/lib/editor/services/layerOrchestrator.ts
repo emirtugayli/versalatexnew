@@ -1,6 +1,6 @@
 import { ANALYSIS_LAYERS, DUMP_SECTION_ORDER, layerToBufferKey } from '../config/layers';
 import { assemblePrompt } from '../prompts/assembler';
-import { callEditorGemini } from './geminiClient';
+import { callEditorAI } from './aiClientRouter';
 import { parseEditorResponse } from './responseParser';
 import * as sm from './sessionManager';
 import type {
@@ -10,6 +10,7 @@ import type {
   DumpResult,
   CriticalFinding,
   BufferLayerKey,
+  AIModelChoice,
 } from '../types';
 
 // --- Mod A: Tam Otomatik ---
@@ -121,8 +122,11 @@ async function runLayer(
       ? await sm.getPageImage(sessionId, session.currentPageIndex)
       : null;
 
-    // 5. Gemini API call
-    const geminiResult = await callEditorGemini(
+    // 5. AI API call (Gemini / GPT / Hybrid routing)
+    const aiModel = (session.aiModel || 'gemini') as AIModelChoice;
+    const geminiResult = await callEditorAI(
+      aiModel,
+      layer,
       systemPrompt,
       userMessage,
       pageImage ? { base64: pageImage.imageData, mimeType: pageImage.mimeType } : undefined

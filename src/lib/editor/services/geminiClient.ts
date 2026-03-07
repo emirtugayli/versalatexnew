@@ -5,7 +5,7 @@ import {
 } from "@google/generative-ai";
 import type { GeminiCallResult } from '../types';
 
-const EDITOR_MODEL = 'gemini-2.5-flash';
+const EDITOR_MODEL = 'gemini-3-flash-preview';
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY ?? "");
 

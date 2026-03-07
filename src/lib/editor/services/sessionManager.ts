@@ -26,6 +26,7 @@ export async function createSession(config: EditorSessionConfig): Promise<Editor
       testMode: config.testMode,
       reportMode: config.reportMode,
       dimension: config.dimension || 'A4',
+      aiModel: config.aiModel || 'gemini',
       firstReportGate,
       currentLayer: 'SETUP',
       completedLayers: JSON.stringify([]),

@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import * as sm from "@/lib/editor/services/sessionManager";
 import { assembleDocMapPrompt } from "@/lib/editor/prompts/assembler";
-import { callEditorGemini } from "@/lib/editor/services/geminiClient";
+import { callEditorAI } from "@/lib/editor/services/aiClientRouter";
 import { parseEditorResponse } from "@/lib/editor/services/responseParser";
-import type { UploadRequest, PageMapEntry } from "@/lib/editor/types";
+import type { UploadRequest, PageMapEntry, AIModelChoice } from "@/lib/editor/types";
 
 export const maxDuration = 300;
 
@@ -52,7 +52,10 @@ export async function POST(
       );
 
       try {
-        const result = await callEditorGemini(
+        const aiModel = (updatedSession.aiModel || 'gemini') as AIModelChoice;
+        const result = await callEditorAI(
+          aiModel,
+          'DOC_MAP',
           systemPrompt,
           userMessage,
           { base64: page.imageData, mimeType: page.mimeType }

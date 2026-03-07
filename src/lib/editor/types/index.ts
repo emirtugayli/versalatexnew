@@ -18,6 +18,7 @@ export type PdfType = 'A' | 'B' | 'C';
 export type Severity = 'KRİTİK' | 'YÜKSEK' | 'ORTA' | 'DÜŞÜK';
 export type PageType = 'SORU' | 'KAPAK' | 'ÖNSÖZ' | 'İÇİNDEKİLER' | 'BOŞ' | 'DİĞER';
 export type AnalysisMode = 'full' | 'selected';
+export type AIModelChoice = 'gemini' | 'gpt' | 'hybrid';
 
 // --- G0 Config ---
 
@@ -31,6 +32,7 @@ export interface EditorSessionConfig {
   testMode: 'AKTIF' | 'PASIF';
   reportMode: number; // 1-5
   dimension: string;
+  aiModel?: AIModelChoice;
 }
 
 // --- Document / Page Map ---
@@ -59,6 +61,7 @@ export interface EditorSessionState {
   testMode: string;
   reportMode: number;
   dimension: string;
+  aiModel: string;
 
   // Document
   docId: string | null;

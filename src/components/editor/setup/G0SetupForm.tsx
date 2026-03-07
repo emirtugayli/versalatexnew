@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -43,9 +43,18 @@ export default function G0SetupForm() {
   const [testModeActive, setTestModeActive] = useState(false);
   const [reportMode, setReportMode] = useState(1);
   const [dimension, setDimension] = useState("A4");
+  const [aiModel, setAiModel] = useState<'gemini' | 'gpt' | 'hybrid'>('gemini');
+  const [aiConfig, setAiConfig] = useState<{ geminiAvailable: boolean; gptAvailable: boolean } | null>(null);
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    fetch('/api/editor/ai-config')
+      .then(res => res.json())
+      .then(data => setAiConfig(data))
+      .catch(() => setAiConfig({ geminiAvailable: true, gptAvailable: false }));
+  }, []);
 
   // --- Derived ---
   const grades = getGradesForLevel(level);
@@ -99,6 +108,7 @@ export default function G0SetupForm() {
         testMode: autoTestMode || testModeActive ? "AKTIF" : "PASIF",
         reportMode,
         dimension,
+        aiModel,
       };
 
       const res = await fetch("/api/editor/sessions", {
@@ -258,6 +268,70 @@ export default function G0SetupForm() {
             ))}
           </SelectContent>
         </Select>
+      </div>
+
+      <Separator />
+
+      {/* AI Model */}
+      <div className="space-y-3">
+        <Label className="text-sm font-medium">Yapay Zeka Modeli</Label>
+        <RadioGroup
+          value={aiModel}
+          onValueChange={(v) => setAiModel(v as 'gemini' | 'gpt' | 'hybrid')}
+          className="space-y-2"
+        >
+          <div className="flex items-start gap-3">
+            <RadioGroupItem value="gemini" id="ai-gemini" />
+            <div>
+              <Label htmlFor="ai-gemini" className="cursor-pointer">
+                Gemini 3 Flash
+              </Label>
+              <p className="text-xs text-muted-foreground">
+                Google Gemini modeli (varsayilan)
+              </p>
+            </div>
+          </div>
+          <div className="flex items-start gap-3">
+            <RadioGroupItem
+              value="gpt"
+              id="ai-gpt"
+              disabled={aiConfig !== null && !aiConfig.gptAvailable}
+            />
+            <div>
+              <Label htmlFor="ai-gpt" className="cursor-pointer">
+                GPT-4.1
+              </Label>
+              <p className="text-xs text-muted-foreground">
+                OpenAI modeli — tum katmanlar
+              </p>
+              {aiConfig && !aiConfig.gptAvailable && (
+                <p className="text-xs text-amber-600 dark:text-amber-400 mt-1">
+                  OPENAI_API_KEY tanimli degil
+                </p>
+              )}
+            </div>
+          </div>
+          <div className="flex items-start gap-3">
+            <RadioGroupItem
+              value="hybrid"
+              id="ai-hybrid"
+              disabled={aiConfig !== null && !aiConfig.gptAvailable}
+            />
+            <div>
+              <Label htmlFor="ai-hybrid" className="cursor-pointer">
+                Hibrit
+              </Label>
+              <p className="text-xs text-muted-foreground">
+                K2/K4/K5: GPT-4.1, digerleri: Gemini
+              </p>
+              {aiConfig && !aiConfig.gptAvailable && (
+                <p className="text-xs text-amber-600 dark:text-amber-400 mt-1">
+                  OPENAI_API_KEY tanimli degil
+                </p>
+              )}
+            </div>
+          </div>
+        </RadioGroup>
       </div>
 
       {/* Error */}

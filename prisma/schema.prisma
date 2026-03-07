@@ -97,6 +97,7 @@ model EditorSession {
   testMode        String   @default("PASIF")
   reportMode      Int      @default(1)
   dimension       String   @default("A4")
+  aiModel         String   @default("gemini")
 
   // Document
   docId           String?
