@@ -9,7 +9,7 @@ export type PostAnalysisLayerName = 'GROA' | 'ANK' | 'HITL';
 export type SpecialLayerName = 'DOC_MAP' | 'DUMP';
 export type LayerName = AnalysisLayerName | PostAnalysisLayerName | SpecialLayerName;
 
-export type BufferLayerKey = 'k1' | 'k2' | 'k3' | 'k4' | 'k5' | 'groa' | 'ank' | 'hitl';
+export type BufferLayerKey = 'k1' | 'k2' | 'k3' | 'k4' | 'k5' | 'groa' | 'ank' | 'hitl' | 'solve' | 'comparison';
 
 export type SessionStatus = 'ACTIVE' | 'COMPLETED' | 'ARCHIVED';
 export type ProgressLayer = 'SETUP' | 'DOC_MAP' | 'PAGE_LOCK' | AnalysisLayerName | PostAnalysisLayerName | 'DUMP' | 'COMPLETE';
@@ -209,6 +209,10 @@ export interface LayerResult {
   items?: HitlItem[];
   // ANK extras
   ankItems?: AnkItem[];
+  // SOLVE extras
+  solutions?: SolveSolution[];
+  // COMPARISON extras
+  comparisonData?: ComparisonResult;
   // Error info
   error?: string;
   raw?: string;
@@ -322,4 +326,58 @@ export interface GeminiCallResult {
 export interface AssembledPrompt {
   systemPrompt: string;
   userMessage: string;
+}
+
+// --- SOLVE ---
+
+export interface SolveSolution {
+  questionNo: number;
+  solution: string;
+  answer: string;
+  hasK4Critical: boolean;
+  note: string | null;
+}
+
+export interface SolveResult {
+  layer: 'SOLVE';
+  solutions: SolveSolution[];
+  summary: { totalSolved: number; criticalCount: number };
+}
+
+// --- COMPARISON ---
+
+export interface ComparisonDeviation {
+  type: 'ZORLUK_SAPMASI' | 'KONU_YIĞILMASI' | 'KAZANIM_EKSİĞİ' | 'TİP_SAPMASI';
+  description: string;
+  severity: 'YÜKSEK' | 'ORTA' | 'DÜŞÜK';
+}
+
+export interface ComparisonResult {
+  layer: 'COMPARISON';
+  applicable: boolean;
+  targetExam: string;
+  dataAdequacy: 'YETERLI' | 'YETERSIZ';
+  totalQuestionsAnalyzed: number;
+  difficultyDistribution: {
+    easy: { actual: number; target: number; deviation: number };
+    medium: { actual: number; target: number; deviation: number };
+    hard: { actual: number; target: number; deviation: number };
+  };
+  topicCoverage: {
+    coveredOutcomes: number;
+    totalExpectedOutcomes: number;
+    missingCritical: string[];
+    overRepresented: string[];
+  };
+  questionTypeDistribution?: {
+    knowledge: number;
+    comprehension: number;
+    application: number;
+    analysis: number;
+  };
+  strategicAssessment: {
+    verdict: 'UYGUN' | 'SAPMA_VAR' | 'UYGUN_DEĞİL';
+    deviations: ComparisonDeviation[];
+    summary: string;
+  };
 }

@@ -7,17 +7,25 @@ import { Separator } from "@/components/ui/separator";
 import { useEditorStore } from "@/store/editorStore";
 import FindingCard from "./FindingCard";
 import SeverityBadge from "./SeverityBadge";
+import SolveViewer from "./SolveViewer";
+import ComparisonViewer from "./ComparisonViewer";
 import type { LayerResult } from "@/lib/editor/types";
 
 export default function PostAnalysisButtons() {
   const {
     sessionId,
+    session,
+    analysisResults,
     groaResult,
     ankResult,
     hitlResult,
+    solveResult,
+    comparisonResult,
     setGroaResult,
     setAnkResult,
     setHitlResult,
+    setSolveResult,
+    setComparisonResult,
     setDumpResult,
     setFlowState,
     addTokens,
@@ -27,6 +35,8 @@ export default function PostAnalysisButtons() {
   const [groaLoading, setGroaLoading] = useState(false);
   const [ankLoading, setAnkLoading] = useState(false);
   const [hitlLoading, setHitlLoading] = useState(false);
+  const [solveLoading, setSolveLoading] = useState(false);
+  const [comparisonLoading, setComparisonLoading] = useState(false);
   const [dumpLoading, setDumpLoading] = useState(false);
 
   async function callPostLayer(
@@ -116,6 +126,28 @@ export default function PostAnalysisButtons() {
         >
           {hitlLoading ? "Çalışıyor..." : "HITL"}
         </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() =>
+            callPostLayer("solve", setSolveLoading, setSolveResult)
+          }
+          disabled={solveLoading || !analysisResults['K4']}
+        >
+          {solveLoading ? "Çözülüyor..." : "Çözümleri Göster"}
+        </Button>
+        {session?.pdfType === 'C' && (
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() =>
+              callPostLayer("comparison", setComparisonLoading, setComparisonResult)
+            }
+            disabled={comparisonLoading || !analysisResults['K4'] || !analysisResults['K5']}
+          >
+            {comparisonLoading ? "Kıyaslanıyor..." : "Sınav Standardı Kıyası"}
+          </Button>
+        )}
         <Button
           size="sm"
           onClick={handleDump}
@@ -245,6 +277,12 @@ export default function PostAnalysisButtons() {
           </div>
         </div>
       )}
+
+      {/* SOLVE Sonucu */}
+      {solveResult && <SolveViewer result={solveResult} />}
+
+      {/* COMPARISON Sonucu */}
+      {comparisonResult && <ComparisonViewer result={comparisonResult} />}
     </div>
   );
 }

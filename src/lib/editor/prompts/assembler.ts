@@ -86,6 +86,30 @@ function buildContext(
     if (k4Summary) base.k4Summary = k4Summary;
   }
 
+  // SOLVE → K4 summary
+  if (layer === 'SOLVE' && buffers['k4']) {
+    const k4Summary = safeParseSummary(buffers['k4']);
+    if (k4Summary) base.k4Summary = k4Summary;
+  }
+
+  // COMPARISON → K4 spreadsheet + K5 summary/findings + targetExam
+  if (layer === 'COMPARISON') {
+    if (buffers['k4']) {
+      try {
+        const k4Parsed = JSON.parse(buffers['k4']) as LayerResult;
+        if (k4Parsed.spreadsheet) base.k4Spreadsheet = k4Parsed.spreadsheet;
+      } catch { /* skip */ }
+    }
+    if (buffers['k5']) {
+      base.k5Summary = safeParseSummary(buffers['k5']);
+      try {
+        const k5Parsed = JSON.parse(buffers['k5']) as LayerResult;
+        if (k5Parsed.findings) base.k5Findings = k5Parsed.findings;
+      } catch { /* skip */ }
+    }
+    base.targetExam = deriveTargetExam(session);
+  }
+
   // HITL → all summaries
   if (layer === 'HITL') {
     base.allSummaries = getAllSummaries(buffers);
@@ -142,4 +166,13 @@ export async function assembleDocMapPrompt(
   const userMessage = `## OTURUM BAĞLAMI\n\`\`\`json\n${JSON.stringify(context, null, 2)}\n\`\`\`\n\nBu sayfayı haritala. PDF sayfa numarası: ${pageIndex + 1}`;
 
   return { systemPrompt, userMessage };
+}
+
+/** COMPARISON katmanı için hedef sınav türünü belirle */
+function deriveTargetExam(session: EditorSessionState): string {
+  if (session.grade === '8' || session.level === 'SINAV_HAZIRLIK') {
+    if (session.grade === '8' || session.grade === 'LGS') return 'LGS';
+    if (['TYT', '12'].includes(session.grade)) return 'TYT';
+  }
+  return 'KONU_TARAMA';
 }

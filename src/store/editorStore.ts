@@ -51,6 +51,8 @@ export interface EditorStore {
   groaResult: LayerResult | null;
   ankResult: LayerResult | null;
   hitlResult: LayerResult | null;
+  solveResult: LayerResult | null;
+  comparisonResult: LayerResult | null;
   dumpResult: DumpResult | null;
 
   // Token takibi
@@ -82,6 +84,8 @@ export interface EditorStore {
   setGroaResult: (result: LayerResult) => void;
   setAnkResult: (result: LayerResult) => void;
   setHitlResult: (result: LayerResult) => void;
+  setSolveResult: (result: LayerResult) => void;
+  setComparisonResult: (result: LayerResult) => void;
   setDumpResult: (dump: DumpResult) => void;
   addTokens: (input: number, output: number) => void;
   setError: (err: string | null) => void;
@@ -109,6 +113,8 @@ const initialState = {
   groaResult: null as LayerResult | null,
   ankResult: null as LayerResult | null,
   hitlResult: null as LayerResult | null,
+  solveResult: null as LayerResult | null,
+  comparisonResult: null as LayerResult | null,
   dumpResult: null as DumpResult | null,
   totalInputTokens: 0,
   totalOutputTokens: 0,
@@ -164,6 +170,10 @@ export const useEditorStore = create<EditorStore>((set) => ({
 
   setHitlResult: (result) => set({ hitlResult: result }),
 
+  setSolveResult: (result) => set({ solveResult: result }),
+
+  setComparisonResult: (result) => set({ comparisonResult: result }),
+
   setDumpResult: (dump) => set({ dumpResult: dump }),
 
   addTokens: (input, output) =>
@@ -185,6 +195,8 @@ export const useEditorStore = create<EditorStore>((set) => ({
       groaResult: null,
       ankResult: null,
       hitlResult: null,
+      solveResult: null,
+      comparisonResult: null,
       dumpResult: null,
       selectedLayers: ["K1", "K2", "K3", "K4", "K5"],
       flowState: "MAP_CONFIRMED",

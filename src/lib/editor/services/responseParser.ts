@@ -1,4 +1,4 @@
-import type { LayerResult, Finding, LayerSummary } from '../types';
+import type { LayerResult, Finding, LayerSummary, ComparisonResult } from '../types';
 
 /**
  * Gemini'den dönen ham metni parse edip LayerResult'a dönüştür.
@@ -148,6 +148,26 @@ function validateAndNormalize(data: Record<string, unknown>, expectedLayer: stri
   // ANK items (can be in "items" key)
   if (expectedLayer === 'ANK' && Array.isArray(data.items)) {
     result.ankItems = data.items as LayerResult['ankItems'];
+  }
+
+  // SOLVE extras
+  if (Array.isArray(data.solutions)) {
+    result.solutions = data.solutions as LayerResult['solutions'];
+  }
+
+  // COMPARISON extras
+  if (expectedLayer === 'COMPARISON') {
+    result.comparisonData = {
+      layer: 'COMPARISON',
+      applicable: (data.applicable as boolean) ?? true,
+      targetExam: (data.targetExam as string) ?? '',
+      dataAdequacy: (data.dataAdequacy as 'YETERLI' | 'YETERSIZ') ?? 'YETERSIZ',
+      totalQuestionsAnalyzed: (data.totalQuestionsAnalyzed as number) ?? 0,
+      difficultyDistribution: data.difficultyDistribution as ComparisonResult['difficultyDistribution'],
+      topicCoverage: data.topicCoverage as ComparisonResult['topicCoverage'],
+      questionTypeDistribution: data.questionTypeDistribution as ComparisonResult['questionTypeDistribution'],
+      strategicAssessment: data.strategicAssessment as ComparisonResult['strategicAssessment'],
+    };
   }
 
   return result;

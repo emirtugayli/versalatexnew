@@ -738,7 +738,7 @@ export default function WorkspaceClient({ job, projectId }: WorkspaceClientProps
             </div>
           </div>
 
-          <ScrollArea className="flex-1">
+          <ScrollArea className="flex-1 min-h-0">
             <div className="p-3">
               {activePage?.output ? (
                 <pre className="text-xs font-mono whitespace-pre-wrap leading-relaxed break-words">

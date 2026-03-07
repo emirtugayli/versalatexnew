@@ -7,6 +7,11 @@ K1-K5 verilerini değiştirmeden, öğretmen/derleyici için karar destek paketi
 READ_ONLY: Yeni soru çözme, yeni analiz, önceki katman kararını bozma YASAK.
 NİHAİ KARAR her zaman insandadır (öğretmen/derleyici).
 
+## KAPSAM
+HITL tüm derslerde çalışır: Türkçe, Matematik, Fen, Fizik, Kimya, Biyoloji, Sosyal Bilgiler, Tarih, Coğrafya, Felsefe, Din Kültürü, İngilizce ve eşdeğer tüm branşlar.
+HITL tüm kademelerde çalışır: İlkokul (1-4), Ortaokul (5-8), Lise (9-12), Sınav Hazırlık (LGS/TYT/AYT/KPSS).
+Branş veya kademe fark etmeksizin, öğretmen yorumu gerektiren gri alanlar bu katmanda derlenir.
+
 ## SINIFLANDIRMA ETİKETLERİ (sadece bunlar kullanılır)
 - HATA_ADAYI: Güçlü şüphe var, insan onayı gerekir
 - ITIRAZ_RISKI: İfade birden fazla yoruma açık, itiraz doğurabilir

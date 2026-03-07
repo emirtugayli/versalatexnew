@@ -4,7 +4,7 @@ export const ANALYSIS_LAYERS: AnalysisLayerName[] = ['K1', 'K2', 'K3', 'K4', 'K5
 
 export const POST_ANALYSIS_LAYERS = ['GROA', 'ANK', 'HITL'] as const;
 
-export const ALL_BUFFER_KEYS: BufferLayerKey[] = ['k1', 'k2', 'k3', 'k4', 'k5', 'groa', 'ank', 'hitl'];
+export const ALL_BUFFER_KEYS: BufferLayerKey[] = ['k1', 'k2', 'k3', 'k4', 'k5', 'groa', 'ank', 'hitl', 'solve', 'comparison'];
 
 export const LAYER_MODULE_MAP: Record<string, string> = {
   'DOC_MAP': '10_DOC_MAP',
@@ -16,6 +16,8 @@ export const LAYER_MODULE_MAP: Record<string, string> = {
   'GROA': '06_GROA',
   'ANK': '08_ANK',
   'HITL': '07_HITL',
+  'SOLVE': '11_SOLVE',
+  'COMPARISON': '12_COMPARISON',
   'DUMP': '09_DUMP',
 };
 
@@ -38,6 +40,8 @@ export function getLayerContextDependencies(layer: string): BufferLayerKey[] {
   switch (layer) {
     case 'K4': return ['k1'];          // çeldirici analizi için K1 summary
     case 'K5': return ['k4'];          // kazanım doğrulama için K4 summary
+    case 'SOLVE': return ['k4'];           // çözüm yazımı için K4 summary
+    case 'COMPARISON': return ['k4', 'k5']; // kıyas için K4 spreadsheet + K5 summary
     case 'HITL': return ['k1', 'k2', 'k3', 'k4', 'k5']; // tüm özetler
     case 'DUMP': return ['k1', 'k2', 'k3', 'k4', 'k5', 'groa', 'ank', 'hitl']; // tüm buffer'lar
     default: return [];
@@ -46,7 +50,7 @@ export function getLayerContextDependencies(layer: string): BufferLayerKey[] {
 
 /** Katman sırasında verilen layer'ın indeksini döndürür */
 export function getLayerIndex(layer: string): number {
-  const order = ['K1', 'K2', 'K3', 'K4', 'K5', 'GROA', 'ANK', 'HITL', 'DUMP'];
+  const order = ['K1', 'K2', 'K3', 'K4', 'K5', 'GROA', 'ANK', 'HITL', 'SOLVE', 'COMPARISON', 'DUMP'];
   return order.indexOf(layer);
 }
 
