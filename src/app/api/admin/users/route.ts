@@ -35,7 +35,8 @@ export async function POST(request: Request) {
 
   try {
     const body = await request.json();
-    const { email, name, password, role, company } = body;
+    const { email: rawEmail, name, password, role, company } = body;
+    const email = rawEmail?.trim().toLowerCase();
 
     if (!email || !name || !password) {
       return NextResponse.json(
