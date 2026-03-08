@@ -49,17 +49,17 @@ export default function DocMapTable() {
 
   return (
     <div className="space-y-4">
-      <h3 className="text-sm font-medium">Doküman Haritası</h3>
+      <h3 className="text-sm font-semibold text-gray-900">Doküman Haritası</h3>
 
-      <div className="overflow-x-auto border rounded-lg">
+      <div className="overflow-x-auto border border-gray-200 rounded-2xl">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b bg-muted/50">
-              <th className="px-3 py-2 text-left font-medium">PDF#</th>
-              <th className="px-3 py-2 text-left font-medium">Kitap#</th>
-              <th className="px-3 py-2 text-left font-medium">Tür</th>
-              <th className="px-3 py-2 text-left font-medium">Sorular</th>
-              <th className="px-3 py-2 text-left font-medium">Önizleme</th>
+            <tr className="border-b bg-gray-50">
+              <th className="px-3 py-2.5 text-left font-medium text-gray-700">PDF#</th>
+              <th className="px-3 py-2.5 text-left font-medium text-gray-700">Kitap#</th>
+              <th className="px-3 py-2.5 text-left font-medium text-gray-700">Tür</th>
+              <th className="px-3 py-2.5 text-left font-medium text-gray-700">Sorular</th>
+              <th className="px-3 py-2.5 text-left font-medium text-gray-700">Önizleme</th>
             </tr>
           </thead>
           <tbody>
@@ -92,18 +92,23 @@ export default function DocMapTable() {
         </table>
       </div>
 
-      <div className="flex items-center justify-between text-xs text-muted-foreground">
-        <span>
-          {questionPages.length} soru sayfası, {totalQuestions} toplam soru,{" "}
+      <div className="flex items-center gap-2 text-xs">
+        <Badge variant="secondary" className="font-medium">
+          {questionPages.length} soru sayfası
+        </Badge>
+        <Badge variant="secondary" className="font-medium">
+          {totalQuestions} toplam soru
+        </Badge>
+        <Badge variant="outline" className="font-medium">
           {docMap.length - questionPages.length} diğer sayfa
-        </span>
+        </Badge>
       </div>
 
       <div className="flex gap-2">
-        <Button onClick={handleConfirm} disabled={confirming}>
+        <Button onClick={handleConfirm} disabled={confirming} className="bg-gray-900 text-white hover:bg-gray-800 rounded-xl">
           {confirming ? "Onaylanıyor..." : "Haritayı Onayla"}
         </Button>
-        <Button variant="outline" onClick={handleRescan} disabled={confirming}>
+        <Button variant="outline" onClick={handleRescan} disabled={confirming} className="rounded-xl">
           Yeniden Tara
         </Button>
       </div>

@@ -83,9 +83,18 @@ model Page {
 // Editor Engine Models (Module 2)
 // ============================================================
 
+model EditorProject {
+  id        String   @id @default(cuid())
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  sessions  EditorSession[]
+}
+
 model EditorSession {
   id              String   @id @default(cuid())
   projectId       String?
+  project         EditorProject? @relation(fields: [projectId], references: [id], onDelete: Cascade)
 
   // G0 Config
   level           String
@@ -173,8 +182,20 @@ model EditorPage {
 // Sekil Engine Models (Module 3)
 // ============================================================
 
+model SekilProject {
+  id        String   @id @default(cuid())
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  sessions  SekilSession[]
+}
+
 model SekilSession {
   id              String   @id @default(cuid())
+
+  // Proje iliskisi
+  projectId       String?
+  project         SekilProject? @relation(fields: [projectId], references: [id], onDelete: Cascade)
 
   // Config
   level           String   // ANAOKULU | ILKOKUL | ORTAOKUL | LISE

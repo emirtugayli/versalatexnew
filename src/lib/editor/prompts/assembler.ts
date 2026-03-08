@@ -19,7 +19,7 @@ async function loadModule(moduleName: string): Promise<string> {
 
 /**
  * Prompt birleştirme: BASE + aktif modül + session context
- * Hedef: ~1300-1400 token per call
+ * Hedef: ~1750-1900 token per call (derinleştirilmiş)
  */
 export async function assemblePrompt(
   session: EditorSessionState,
@@ -38,10 +38,71 @@ export async function assemblePrompt(
   // 3. Session context (katmana göre minimal)
   const context = buildContext(session, layer, buffers);
 
+  // 4. Katmana özel yönlendirme
+  const directive = getLayerDirective(layer);
+
   const systemPrompt = `${base}\n\n${moduleContent}`;
-  const userMessage = `## OTURUM BAĞLAMI\n\`\`\`json\n${JSON.stringify(context, null, 2)}\n\`\`\`\n\nBu sayfayı analiz et.`;
+  const userMessage = `## OTURUM BAĞLAMI\n\`\`\`json\n${JSON.stringify(context, null, 2)}\n\`\`\`\n\n${directive}`;
 
   return { systemPrompt, userMessage };
+}
+
+/** Katmana özel detaylı analiz yönlendirmesi */
+function getLayerDirective(layer: string): string {
+  switch (layer) {
+    case 'K1':
+      return `Bu sayfayı K1 (TDK/Dizgi/Sembol) katmanında analiz et.
+
+Talimatlar:
+1. Sayfadaki TÜM metin bloklarını sol üstten sağ alta doğru tarayarak imla, dizgi ve sembol hatalarını tespit et.
+2. Her hata için quote, issue, suggestion ve evidence alanlarını eksiksiz doldur.
+3. Soru kökleri, seçenekler, tablo/kutu/balon içleri, başlık/altlık ve optik kod alanlarının hiçbirini atlama.
+4. Tarama tamamlandığında ÖZ-DOĞRULAMA filtresi uygula.`;
+
+    case 'K2':
+      return `Bu sayfayı K2 (Pedagojik Uygunluk) katmanında analiz et.
+
+Talimatlar:
+1. Her soruyu sırasıyla incele: kazanım uyumu, görsel denetim, sınav tekniği ve Bloom seviyesi.
+2. Sayısal soruların çeldiricilerinde hangi öğrenci hatasına dayandığını ZORUNLU olarak belirt.
+3. Her görsel için S{no}-F{no}-P{no} etiketi ve D13 seviyesi ata.
+4. Bloom seviyesi etiketini her soru için gerekçesiyle birlikte yaz.
+5. Tarama tamamlandığında ÖZ-DOĞRULAMA filtresi uygula.`;
+
+    case 'K3':
+      return `Bu sayfayı K3 (Mizanpaj/Layout) katmanında analiz et.
+
+Talimatlar:
+1. Margin, padding, hizalama, optik denge ve baskı güvenliği kontrollerini sırasıyla uygula.
+2. Her bulgu için mm cinsinden ölçüm değeri ve eşik değeri yaz.
+3. Ölçüm belirsizse "OKUNAMADI" yaz, tahmin etme.
+4. Tüm kutu/balon/tablo öğelerini tek tek kontrol et.
+5. Tarama tamamlandığında ÖZ-DOĞRULAMA filtresi uygula.`;
+
+    case 'K4':
+      return `Bu sayfayı K4 (Cevap/Mantık) katmanında analiz et.
+
+Talimatlar:
+1. answerType değerine göre doğru çözüm modunu uygula (Denetim veya Çözüm).
+2. Sayfadaki TÜM soruları sırasıyla çöz veya denetle — hiçbir soruyu atlama.
+3. Her soru için tek satır trace (ispat) yaz.
+4. spreadsheet tablosunu eksiksiz doldur.
+5. HITL adaylarını belirle ve ayrıştır.
+6. Tarama tamamlandığında ÖZ-DOĞRULAMA filtresi uygula.`;
+
+    case 'K5':
+      return `Bu sayfayı K5 (Kazanım Uyumu) katmanında analiz et.
+
+Talimatlar:
+1. MEB yılı kontrolü yap. Eksikse analizi durdur.
+2. Her soru için kazanım eşleştirmesi, ölçme geçerliliği ve zorluk tutarlılığı kontrolü yap.
+3. Başdenetçi paketi (kapsam/kayma/çapraz kazanım/sınav projeksiyonu) uygula.
+4. K4 summary verileriyle çapraz doğrulama yap.
+5. Tarama tamamlandığında ÖZ-DOĞRULAMA filtresi uygula.`;
+
+    default:
+      return `Bu sayfayı ${layer} katmanında analiz et.`;
+  }
 }
 
 function buildContext(
@@ -143,12 +204,11 @@ function getAllSummaries(buffers: Record<string, string>): Record<string, unknow
   return summaries;
 }
 
-/** DOC_MAP için özel prompt: sayfa bazlı haritalama */
+/** DOC_MAP için özel prompt: sayfa bazlı haritalama (BASE_IDENTITY dahil değil — format çakışmasını önler) */
 export async function assembleDocMapPrompt(
   session: EditorSessionState,
   pageIndex: number
 ): Promise<AssembledPrompt> {
-  const base = await loadModule('00_BASE_IDENTITY');
   const docMapModule = await loadModule('10_DOC_MAP');
 
   const context = {
@@ -162,7 +222,7 @@ export async function assembleDocMapPrompt(
     totalPages: session.totalPages,
   };
 
-  const systemPrompt = `${base}\n\n${docMapModule}`;
+  const systemPrompt = docMapModule;
   const userMessage = `## OTURUM BAĞLAMI\n\`\`\`json\n${JSON.stringify(context, null, 2)}\n\`\`\`\n\nBu sayfayı haritala. PDF sayfa numarası: ${pageIndex + 1}`;
 
   return { systemPrompt, userMessage };

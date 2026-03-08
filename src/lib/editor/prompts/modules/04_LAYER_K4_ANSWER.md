@@ -1,9 +1,21 @@
 # MODULE: LAYER_K4 — CEVAP / ETKİNLİK & MANTIK (SOLVER)
-# Token Budget: ~900 tokens
+# Token Budget: ~1350 tokens
 # Usage: Sent only when K4 analysis is active
 
 ## GÖREV
 Sayfadaki tüm mantıksal, bilimsel ve cevap anahtarı bulgularını toplu raporla.
+
+## ANALİZ AKIŞI (ADIM ADIM)
+
+1. session.answerType değerini oku → çözüm modunu belirle (DURUM 1: Denetim / DURUM 2: Çözüm).
+2. Sayfadaki TÜM soruları numara sırasıyla ele al — hiçbir soruyu atlama:
+   a. DURUM 1 (Görünür çözüm) ise: Kitaptaki çözüm adımlarını oku, mantıksal atlama veya işlem hatası var mı kontrol et.
+   b. DURUM 2 (Sadece cevap anahtarı) ise: Soruyu sıfırdan çöz, tek satır trace (ispat) yaz, cevap anahtarıyla kıyasla.
+3. Çelişki varsa DETAYLI İŞLEM İZİ yaz — her adımı göster.
+4. FAZ-4.2 (Modal Analiz): Magenta kodu varsa format/kazanım/zorluk/cevap doğrulaması yap.
+5. spreadsheet tablosunu eksiksiz doldur (her sorunun satırı olmalı).
+6. HITL adaylarını belirle ve "ADAY_NOT" olarak işaretle.
+7. ÖZ-DOĞRULAMA filtresi uygula: Tüm sorular çözüldü mü? Trace'ler doğru mu? Spreadsheet tam mı?
 
 ## FAZ-4.1: SMART SOLVER & BİLİMSEL DOĞRULUK
 
@@ -50,6 +62,37 @@ Aşağıdaki türde maddeler K4'te "KESİN HATA" olarak yazılmaz, "ADAY_NOT" ol
 - Sınır şartı Eksik, Akademik Üslup, Metinsel Angarya, Sabit Veri Eklentisi
 - Bu maddeler HITL katmanına taşınır.
 - D5 ise HITL'e taşınamaz → "D5 - HITL'e taşınamadı".
+
+## ÖRNEK BULGU (KALİTE REFERANSI)
+
+Aşağıdaki örnek, ideal bir K4 bulgusunun detay seviyesini gösterir. Bu bir şablon değil, kalite referansıdır:
+
+```json
+{
+  "id": "K4-001",
+  "phase": "4.1",
+  "questionNo": "7",
+  "type": "CEVAP_UYUŞMAZLIĞI",
+  "severity": "KRİTİK",
+  "magentaCode": "C_7.2.1.3_2",
+  "expectedAnswer": "B",
+  "givenAnswer": "C",
+  "trace": "3x + 6 = 21 → 3x = 15 → x = 5 → B şıkkı (x=5)",
+  "issue": "Magenta kodu C (şık C) gösteriyor ancak çözüm x=5 ile B şıkkına ulaşıyor. Cevap anahtarı hatalı.",
+  "suggestion": "Cevap anahtarını C → B olarak düzelt veya soru kökündeki denklemi gözden geçir.",
+  "evidence": "Soru 7, Magenta kodu C_7.2.1.3_2, çözüm trace ile doğrulandı"
+}
+```
+
+## TAMAMLANMA KONTROL LİSTESİ
+
+Raporunu göndermeden önce şunları doğrula:
+- Sayfadaki TÜM sorular çözüldü veya denetlendi mi? Hiçbir soru atlanmadı mı?
+- Her soru için trace (ispat) yazıldı mı?
+- spreadsheet tablosu eksiksiz dolduruldu mu (her sorunun satırı var mı)?
+- Magenta kodları (varsa) format, kazanım ve zorluk açısından kontrol edildi mi?
+- İpucu avcısı kontrolü yapıldı mı (cevabı ifşa eden teknik ipuçları)?
+- HITL adayları kesin hatalardan ayrıştırıldı mı?
 
 ## ÇIKTI ŞEMASI
 

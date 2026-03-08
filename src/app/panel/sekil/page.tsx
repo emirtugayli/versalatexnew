@@ -1,13 +1,22 @@
 import AppHeader from "@/components/layout/AppHeader";
-import SekilSetupForm from "@/components/sekil/SekilSetupForm";
+import SekilProjectList from "@/components/sekil/SekilProjectList";
+import { prisma } from "@/lib/db";
 
-export default function SekilHomePage() {
+export const dynamic = "force-dynamic";
+
+export default async function SekilPage() {
+  const projects = await prisma.sekilProject.findMany({
+    orderBy: { createdAt: "desc" },
+    include: {
+      _count: { select: { sessions: true } },
+    },
+  });
+
   return (
-    <main className="min-h-screen bg-background">
+    <main className="min-h-screen bg-white">
       <AppHeader />
-      <div className="container mx-auto px-6 py-8 max-w-2xl">
-        <h1 className="text-xl font-bold mb-6">Yeni Şekil Oturumu</h1>
-        <SekilSetupForm />
+      <div className="container mx-auto px-6 py-8">
+        <SekilProjectList projects={projects} />
       </div>
     </main>
   );

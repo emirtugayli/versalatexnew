@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { motion } from "framer-motion";
+import { Settings2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -19,7 +21,6 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Separator } from "@/components/ui/separator";
 
 const SINIF_RANGE: Record<string, number[]> = {
@@ -156,60 +157,70 @@ export default function SetupForm({ projectId, copyFromJob }: SetupFormProps) {
   const showSecenekSayisi = icerikTuru !== "KONU_ANLATIM";
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    <motion.form
+      onSubmit={handleSubmit}
+      className="space-y-7"
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5, ease: [0.25, 0.4, 0.25, 1] as const }}
+    >
       {/* Eğitim Kademesi */}
-      <div className="space-y-2">
-        <Label className="text-sm font-medium">Eğitim Kademesi *</Label>
-        <RadioGroup
-          value={egitimKademesi}
-          onValueChange={handleKademeChange}
-          className="flex gap-4"
-        >
+      <div className="space-y-3">
+        <Label className="text-sm font-medium text-gray-900">Eğitim Kademesi *</Label>
+        <div className="flex gap-3">
           {[
             { value: "ILKOKUL", label: "İlkokul" },
             { value: "ORTAOKUL", label: "Ortaokul" },
             { value: "LISE", label: "Lise" },
           ].map(({ value, label }) => (
-            <div key={value} className="flex items-center gap-1.5">
-              <RadioGroupItem value={value} id={`kademe-${value}`} />
-              <Label htmlFor={`kademe-${value}`} className="cursor-pointer">
-                {label}
-              </Label>
-            </div>
+            <button
+              key={value}
+              type="button"
+              onClick={() => handleKademeChange(value)}
+              className={`flex-1 px-4 py-3 rounded-xl border text-sm font-medium transition-all duration-200 cursor-pointer ${
+                egitimKademesi === value
+                  ? "border-gray-900 bg-gray-50 text-gray-900 shadow-sm"
+                  : "border-gray-200 text-gray-600 hover:border-gray-300 hover:bg-gray-50/50"
+              }`}
+            >
+              {label}
+            </button>
           ))}
-        </RadioGroup>
+        </div>
       </div>
 
       {/* İçerik Türü */}
-      <div className="space-y-2">
-        <Label className="text-sm font-medium">İçerik Türü *</Label>
-        <RadioGroup
-          value={icerikTuru}
-          onValueChange={setIcerikTuru}
-          className="flex gap-4"
-        >
+      <div className="space-y-3">
+        <Label className="text-sm font-medium text-gray-900">İçerik Türü *</Label>
+        <div className="flex gap-3">
           {[
             { value: "SORU_BANKASI", label: "Soru Bankası" },
             { value: "DENEME", label: "Deneme" },
             { value: "KONU_ANLATIM", label: "Konu Anlatım" },
           ].map(({ value, label }) => (
-            <div key={value} className="flex items-center gap-1.5">
-              <RadioGroupItem value={value} id={`icerik-${value}`} />
-              <Label htmlFor={`icerik-${value}`} className="cursor-pointer">
-                {label}
-              </Label>
-            </div>
+            <button
+              key={value}
+              type="button"
+              onClick={() => setIcerikTuru(value)}
+              className={`flex-1 px-4 py-3 rounded-xl border text-sm font-medium transition-all duration-200 cursor-pointer ${
+                icerikTuru === value
+                  ? "border-gray-900 bg-gray-50 text-gray-900 shadow-sm"
+                  : "border-gray-200 text-gray-600 hover:border-gray-300 hover:bg-gray-50/50"
+              }`}
+            >
+              {label}
+            </button>
           ))}
-        </RadioGroup>
+        </div>
       </div>
 
       {/* Sınıf Düzeyi */}
       <div className="space-y-2">
-        <Label htmlFor="sinif-duzeyi" className="text-sm font-medium">
+        <Label htmlFor="sinif-duzeyi" className="text-sm font-medium text-gray-900">
           Sınıf Düzeyi *
         </Label>
         <Select value={sinifDuzeyi} onValueChange={setSinifDuzeyi}>
-          <SelectTrigger id="sinif-duzeyi" className="w-40">
+          <SelectTrigger id="sinif-duzeyi" className="w-40 rounded-xl">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -224,7 +235,7 @@ export default function SetupForm({ projectId, copyFromJob }: SetupFormProps) {
 
       {/* MEB Kazanım Yılı */}
       <div className="space-y-2">
-        <Label htmlFor="meb-yil" className="text-sm font-medium">
+        <Label htmlFor="meb-yil" className="text-sm font-medium text-gray-900">
           MEB Kazanım Yılı *
         </Label>
         <Input
@@ -232,13 +243,13 @@ export default function SetupForm({ projectId, copyFromJob }: SetupFormProps) {
           placeholder="2025-2026"
           value={mebKazanimYili}
           onChange={(e) => setMebKazanimYili(e.target.value)}
-          className="max-w-xs"
+          className="max-w-xs rounded-xl"
         />
       </div>
 
       {/* MEB Kaynak */}
       <div className="space-y-2">
-        <Label htmlFor="meb-kaynak" className="text-sm font-medium">
+        <Label htmlFor="meb-kaynak" className="text-sm font-medium text-gray-900">
           MEB Kaynak *
         </Label>
         <Input
@@ -246,6 +257,7 @@ export default function SetupForm({ projectId, copyFromJob }: SetupFormProps) {
           placeholder="Örn: Matematik_11_SB.pdf"
           value={mebKaynak}
           onChange={(e) => setMebKaynak(e.target.value)}
+          className="rounded-xl"
         />
       </div>
 
@@ -254,17 +266,20 @@ export default function SetupForm({ projectId, copyFromJob }: SetupFormProps) {
       {/* Gelişmiş Ayarlar */}
       <Collapsible open={advancedOpen} onOpenChange={setAdvancedOpen}>
         <CollapsibleTrigger asChild>
-          <Button type="button" variant="outline" className="w-full justify-between">
-            Gelişmiş Ayarlar
+          <Button type="button" variant="outline" className="w-full justify-between rounded-xl">
+            <span className="flex items-center gap-2">
+              <Settings2 className="h-4 w-4 text-gray-500" />
+              Gelişmiş Ayarlar
+            </span>
             <span className="text-xs text-muted-foreground">
-              {advancedOpen ? "▲ Gizle" : "▼ Göster"}
+              {advancedOpen ? "Gizle" : "Göster"}
             </span>
           </Button>
         </CollapsibleTrigger>
-        <CollapsibleContent className="space-y-5 mt-4">
+        <CollapsibleContent className="space-y-5 mt-5">
           {/* Proje Kodu */}
           <div className="space-y-2">
-            <Label htmlFor="proje-kodu" className="text-sm font-medium">
+            <Label htmlFor="proje-kodu" className="text-sm font-medium text-gray-900">
               Proje Kodu
             </Label>
             <Input
@@ -272,36 +287,38 @@ export default function SetupForm({ projectId, copyFromJob }: SetupFormProps) {
               placeholder="SORU"
               value={projeKodu}
               onChange={(e) => setProjeKodu(e.target.value)}
-              className="max-w-xs"
+              className="max-w-xs rounded-xl"
             />
           </div>
 
           {/* Seçenek Sayısı — yalnız SORU_BANKASI / DENEME */}
           {showSecenekSayisi && (
-            <div className="space-y-2">
-              <Label className="text-sm font-medium">Seçenek Sayısı</Label>
-              <RadioGroup
-                value={secenekSayisi}
-                onValueChange={setSecenekSayisi}
-                className="flex gap-4"
-              >
+            <div className="space-y-3">
+              <Label className="text-sm font-medium text-gray-900">Seçenek Sayısı</Label>
+              <div className="flex gap-3">
                 {["3", "4", "5"].map((v) => (
-                  <div key={v} className="flex items-center gap-1.5">
-                    <RadioGroupItem value={v} id={`secenek-${v}`} />
-                    <Label htmlFor={`secenek-${v}`} className="cursor-pointer">
-                      {v} şık
-                    </Label>
-                  </div>
+                  <button
+                    key={v}
+                    type="button"
+                    onClick={() => setSecenekSayisi(secenekSayisi === v ? "" : v)}
+                    className={`px-5 py-2.5 rounded-xl border text-sm font-medium transition-all duration-200 cursor-pointer ${
+                      secenekSayisi === v
+                        ? "border-gray-900 bg-gray-50 text-gray-900 shadow-sm"
+                        : "border-gray-200 text-gray-600 hover:border-gray-300 hover:bg-gray-50/50"
+                    }`}
+                  >
+                    {v} şık
+                  </button>
                 ))}
-              </RadioGroup>
-              <p className="text-xs text-muted-foreground">
+              </div>
+              <p className="text-xs text-gray-500">
                 Boş bırakılırsa kademeye göre otomatik atanır.
               </p>
             </div>
           )}
 
           {/* Switch'ler */}
-          <div className="grid gap-3">
+          <div className="space-y-2">
             {[
               {
                 id: "magenta",
@@ -343,10 +360,13 @@ export default function SetupForm({ projectId, copyFromJob }: SetupFormProps) {
             ]
               .filter((item) => item.show !== false)
               .map(({ id, label, desc, value, onChange }) => (
-                <div key={id} className="flex items-center justify-between py-1">
+                <div
+                  key={id}
+                  className="flex items-center justify-between p-3 rounded-xl border border-gray-100 hover:border-gray-200 transition-colors"
+                >
                   <div>
-                    <p className="text-sm font-medium">{label}</p>
-                    <p className="text-xs text-muted-foreground">{desc}</p>
+                    <p className="text-sm font-medium text-gray-900">{label}</p>
+                    <p className="text-xs text-gray-500">{desc}</p>
                   </div>
                   <Switch
                     checked={value}
@@ -357,10 +377,10 @@ export default function SetupForm({ projectId, copyFromJob }: SetupFormProps) {
 
             {/* Sirkümfleks (özel: whitelist textarea) */}
             <div className="space-y-2">
-              <div className="flex items-center justify-between py-1">
+              <div className="flex items-center justify-between p-3 rounded-xl border border-gray-100 hover:border-gray-200 transition-colors">
                 <div>
-                  <p className="text-sm font-medium">Sirkümfleks Düzeltme</p>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-sm font-medium text-gray-900">Sirkümfleks Düzeltme</p>
+                  <p className="text-xs text-gray-500">
                     Şapkalı harf düzeltmesi (whitelist ile)
                   </p>
                 </div>
@@ -370,8 +390,8 @@ export default function SetupForm({ projectId, copyFromJob }: SetupFormProps) {
                 />
               </div>
               {sirkumfleksDuzeltme && (
-                <div className="space-y-1 pl-2 border-l-2 border-muted ml-2">
-                  <Label htmlFor="whitelist" className="text-xs text-muted-foreground">
+                <div className="space-y-1 pl-3 border-l-2 border-gray-200 ml-3">
+                  <Label htmlFor="whitelist" className="text-xs text-gray-500">
                     Whitelist (her satıra bir kelime, boş ise TDK varsayılan)
                   </Label>
                   <Textarea
@@ -380,7 +400,7 @@ export default function SetupForm({ projectId, copyFromJob }: SetupFormProps) {
                     placeholder={"rüzgar\nhâlâ\nkâr"}
                     value={sirkumfleksWhitelist}
                     onChange={(e) => setSirkumfleksWhitelist(e.target.value)}
-                    className="text-sm font-mono"
+                    className="text-sm font-mono rounded-xl"
                   />
                 </div>
               )}
@@ -390,23 +410,28 @@ export default function SetupForm({ projectId, copyFromJob }: SetupFormProps) {
       </Collapsible>
 
       {error && (
-        <div className="p-3 bg-destructive/10 rounded-lg border border-destructive/20 text-sm text-destructive">
+        <div className="p-4 bg-red-50 rounded-xl border border-red-200 text-sm text-red-700">
           {error}
         </div>
       )}
 
-      <div className="flex gap-3">
+      <div className="flex gap-3 pt-2">
         <Button
           type="button"
           variant="outline"
           onClick={() => router.back()}
+          className="rounded-xl"
         >
           İptal
         </Button>
-        <Button type="submit" disabled={submitting}>
+        <Button
+          type="submit"
+          disabled={submitting}
+          className="bg-gray-900 text-white hover:bg-gray-800 rounded-xl px-6 py-2.5 shadow-sm"
+        >
           {submitting ? "Oluşturuluyor..." : "İşi Oluştur ve Çalışmaya Başla"}
         </Button>
       </div>
-    </form>
+    </motion.form>
   );
 }

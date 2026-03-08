@@ -2,7 +2,6 @@
 
 import { useSekilStore } from "@/store/sekilStore";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { FazReadData, FazHWData } from "@/lib/sekil/types";
 
 function isFazHW(
@@ -51,34 +50,35 @@ export default function AnalysisView() {
 
   return (
     <div className="space-y-4">
-      <h3 className="text-sm font-semibold">Analiz Sonucu</h3>
+      <h3 className="text-sm font-semibold text-gray-900">Analiz Sonucu</h3>
 
       {/* Badges */}
       <div className="flex flex-wrap gap-2">
         {"sceneType" in data && (
-          <Badge variant="secondary">
+          <Badge variant="secondary" className="text-xs">
             {SCENE_TYPE_LABELS[data.sceneType] ?? data.sceneType}
           </Badge>
         )}
         {"systemType" in data && data.systemType !== "N/A" && (
-          <Badge variant="outline">
+          <Badge variant="outline" className="text-xs">
             {SYSTEM_TYPE_LABELS[data.systemType] ?? data.systemType}
           </Badge>
         )}
         {"compositionType" in data && (
-          <Badge>
+          <Badge className="text-xs bg-gray-900 text-white">
             {COMPOSITION_TYPE_LABELS[data.compositionType] ??
               data.compositionType}
           </Badge>
         )}
         {isHW && (
           <Badge
+            variant="outline"
             className={
               data.readingConfidence === "HIGH"
-                ? "bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-400"
+                ? "text-gray-900 border-gray-400 font-medium text-xs"
                 : data.readingConfidence === "MEDIUM"
-                  ? "bg-yellow-100 text-yellow-800 dark:bg-yellow-950 dark:text-yellow-400"
-                  : "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-400"
+                  ? "text-gray-600 border-gray-300 text-xs"
+                  : "text-gray-900 border-gray-500 font-semibold text-xs"
             }
           >
             Okuma: {data.readingConfidence}
@@ -86,10 +86,11 @@ export default function AnalysisView() {
         )}
         {experimentCheckPassed !== null && (
           <Badge
+            variant="outline"
             className={
               experimentCheckPassed
-                ? "bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-400"
-                : "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-400"
+                ? "text-gray-700 border-gray-300 text-xs"
+                : "text-gray-900 border-gray-500 font-semibold text-xs"
             }
           >
             Deney Kontrolü:{" "}
@@ -100,119 +101,103 @@ export default function AnalysisView() {
 
       {/* Objects */}
       {data.objects.length > 0 && (
-        <Card className="py-3 gap-2">
-          <CardHeader className="px-4 py-0">
-            <CardTitle className="text-sm">Nesneler</CardTitle>
-          </CardHeader>
-          <CardContent className="px-4">
-            <div className="space-y-1.5">
-              {data.objects.map((obj) => (
-                <div
-                  key={obj.id}
-                  className="flex items-center gap-2 text-sm"
-                >
-                  <span className="font-medium">{obj.name}</span>
-                  <Badge variant="outline" className="text-xs px-1.5 py-0">
-                    x{obj.count}
+        <div className="border border-gray-200 rounded-xl p-4 space-y-2">
+          <h4 className="text-sm font-semibold text-gray-900">Nesneler</h4>
+          <div className="space-y-1.5">
+            {data.objects.map((obj) => (
+              <div
+                key={obj.id}
+                className="flex items-center gap-2 text-sm"
+              >
+                <span className="font-medium text-gray-900">{obj.name}</span>
+                <Badge variant="outline" className="text-xs px-1.5 py-0">
+                  x{obj.count}
+                </Badge>
+                {obj.size && (
+                  <Badge variant="secondary" className="text-xs px-1.5 py-0">
+                    {obj.size}
                   </Badge>
-                  {obj.size && (
-                    <Badge variant="secondary" className="text-xs px-1.5 py-0">
-                      {obj.size}
-                    </Badge>
-                  )}
-                  {obj.critical && (
-                    <Badge className="text-xs px-1.5 py-0 bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-400">
-                      Kritik
-                    </Badge>
-                  )}
-                  {obj.variant && (
-                    <span className="text-xs text-muted-foreground">
-                      ({obj.variant})
-                    </span>
-                  )}
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
+                )}
+                {obj.critical && (
+                  <Badge variant="outline" className="text-xs px-1.5 py-0 border-gray-500 font-semibold text-gray-900">
+                    Kritik
+                  </Badge>
+                )}
+                {obj.variant && (
+                  <span className="text-xs text-gray-500">
+                    ({obj.variant})
+                  </span>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
       )}
 
       {/* Relations */}
       {data.relations.length > 0 && (
-        <Card className="py-3 gap-2">
-          <CardHeader className="px-4 py-0">
-            <CardTitle className="text-sm">İlişkiler</CardTitle>
-          </CardHeader>
-          <CardContent className="px-4">
-            <div className="space-y-1.5">
-              {data.relations.map((rel) => (
-                <div
-                  key={rel.id}
-                  className="flex items-center gap-2 text-sm"
-                >
-                  <span>{rel.description}</span>
-                  {rel.direction && rel.direction !== "NONE" && (
-                    <Badge
-                      variant="outline"
-                      className="text-xs px-1.5 py-0"
-                    >
-                      {DIRECTION_LABELS[rel.direction]}
-                    </Badge>
-                  )}
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
+        <div className="border border-gray-200 rounded-xl p-4 space-y-2">
+          <h4 className="text-sm font-semibold text-gray-900">İlişkiler</h4>
+          <div className="space-y-1.5">
+            {data.relations.map((rel) => (
+              <div
+                key={rel.id}
+                className="flex items-center gap-2 text-sm"
+              >
+                <span className="text-gray-700">{rel.description}</span>
+                {rel.direction && rel.direction !== "NONE" && (
+                  <Badge
+                    variant="outline"
+                    className="text-xs px-1.5 py-0"
+                  >
+                    {DIRECTION_LABELS[rel.direction]}
+                  </Badge>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
       )}
 
       {/* Orientation */}
       {data.orientation &&
         (data.orientation.viewerLeft || data.orientation.viewerRight) && (
-          <Card className="py-3 gap-2">
-            <CardHeader className="px-4 py-0">
-              <CardTitle className="text-sm">Yönelim</CardTitle>
-            </CardHeader>
-            <CardContent className="px-4">
-              <div className="flex gap-4 text-sm">
-                {data.orientation.viewerLeft && (
-                  <span>Sol: {data.orientation.viewerLeft}</span>
-                )}
-                {data.orientation.viewerRight && (
-                  <span>Sağ: {data.orientation.viewerRight}</span>
-                )}
-              </div>
-            </CardContent>
-          </Card>
+          <div className="border border-gray-200 rounded-xl p-4 space-y-2">
+            <h4 className="text-sm font-semibold text-gray-900">Yönelim</h4>
+            <div className="flex gap-4 text-sm text-gray-700">
+              {data.orientation.viewerLeft && (
+                <span>Sol: {data.orientation.viewerLeft}</span>
+              )}
+              {data.orientation.viewerRight && (
+                <span>Sağ: {data.orientation.viewerRight}</span>
+              )}
+            </div>
+          </div>
         )}
 
       {/* HW-specific: unreadable elements */}
       {isHW && data.unreadableElements && data.unreadableElements.length > 0 && (
-        <Card className="py-3 gap-2">
-          <CardHeader className="px-4 py-0">
-            <CardTitle className="text-sm text-destructive">
-              Okunamayan Elemanlar
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="px-4">
-            <ul className="list-disc list-inside text-sm space-y-1">
-              {data.unreadableElements.map((el, i) => (
-                <li key={i}>{el}</li>
-              ))}
-            </ul>
-          </CardContent>
-        </Card>
+        <div className="border border-gray-200 rounded-xl p-4 space-y-2">
+          <h4 className="text-sm font-semibold text-gray-900">
+            Okunamayan Elemanlar
+          </h4>
+          <ul className="list-disc list-inside text-sm space-y-1 text-gray-700">
+            {data.unreadableElements.map((el, i) => (
+              <li key={i}>{el}</li>
+            ))}
+          </ul>
+        </div>
       )}
 
       {/* Notes / answerLeakCheck */}
       {"answerLeakCheck" in data && data.answerLeakCheck === "RISK_DETECTED" && (
-        <div className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">
+        <div className="rounded-xl bg-gray-100 p-3 text-sm text-gray-700 font-medium">
           Cevap sızıntısı riski tespit edildi.
         </div>
       )}
 
       {"notes" in data && data.notes && (
-        <p className="text-xs text-muted-foreground">{data.notes}</p>
+        <p className="text-xs text-gray-500">{data.notes}</p>
       )}
     </div>
   );

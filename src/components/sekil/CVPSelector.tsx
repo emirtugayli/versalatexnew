@@ -1,7 +1,6 @@
 "use client";
 
 import { useSekilStore } from "@/store/sekilStore";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Loader2 } from "lucide-react";
@@ -55,75 +54,52 @@ export default function CVPSelector({ sessionId }: CVPSelectorProps) {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <div className="flex items-center gap-2">
-        <h3 className="text-sm font-semibold">Kompozisyon Varyantları</h3>
+        <h3 className="text-sm font-semibold text-gray-900">Kompozisyon Varyantları</h3>
         <Badge variant="outline" className="text-xs">
           {cvpVariants.cvpMode === "DENSITY" ? "Yoğunluk" : "Kompozisyon"}
         </Badge>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+      <div className="space-y-2">
         {VARIANT_KEYS.map((key) => {
           const variant = cvpVariants.variants[key];
           if (!variant) return null;
+          const isSelected = selectedVariant === key;
 
           return (
-            <Card
+            <button
               key={key}
+              type="button"
               className={cn(
-                "cursor-pointer transition-all py-3 gap-2",
-                selectedVariant === key
-                  ? "ring-2 ring-primary shadow-md"
-                  : "hover:ring-1 hover:ring-muted-foreground/30",
-                isLocked && selectedVariant !== key && "opacity-50"
+                "w-full text-left p-4 rounded-xl border transition-all",
+                isSelected
+                  ? "border-gray-900 bg-gray-50"
+                  : "border-gray-200 hover:border-gray-300",
+                isLocked && !isSelected && "opacity-50 cursor-default"
               )}
               onClick={() => !isLocked && setSelectedVariant(key)}
+              disabled={isLocked && !isSelected}
             >
-              <CardHeader className="px-4 py-0">
-                <div className="flex items-center gap-2">
-                  <Badge
-                    variant={selectedVariant === key ? "default" : "secondary"}
-                  >
-                    Varyant {key}
-                  </Badge>
-                  <CardTitle className="text-sm">{variant.label}</CardTitle>
-                </div>
-              </CardHeader>
-              <CardContent className="px-4 space-y-2 text-xs">
-                <p className="text-muted-foreground">{variant.description}</p>
-                {variant.frame && (
-                  <div>
-                    <span className="font-medium">Çerçeve: </span>
-                    {variant.frame}
-                  </div>
-                )}
-                {variant.elements && (
-                  <div>
-                    <span className="font-medium">Elemanlar: </span>
-                    {variant.elements}
-                  </div>
-                )}
-                {variant.positioning && (
-                  <div>
-                    <span className="font-medium">Yerleştirme: </span>
-                    {variant.positioning}
-                  </div>
-                )}
-                {variant.scale && (
-                  <div>
-                    <span className="font-medium">Ölçek: </span>
-                    {variant.scale}
-                  </div>
-                )}
-                {variant.background && (
-                  <div>
-                    <span className="font-medium">Arka plan: </span>
-                    {variant.background}
-                  </div>
-                )}
-              </CardContent>
-            </Card>
+              <div className="flex items-center gap-2 mb-1">
+                <Badge
+                  variant={isSelected ? "default" : "secondary"}
+                  className={cn("text-xs", isSelected && "bg-gray-900 text-white")}
+                >
+                  {key}
+                </Badge>
+                <span className="text-sm font-medium text-gray-900">{variant.label}</span>
+              </div>
+              <p className="text-xs text-gray-500 mb-2">{variant.description}</p>
+              <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-600">
+                {variant.frame && <span>Çerçeve: {variant.frame}</span>}
+                {variant.elements && <span>Elemanlar: {variant.elements}</span>}
+                {variant.positioning && <span>Yerleştirme: {variant.positioning}</span>}
+                {variant.scale && <span>Ölçek: {variant.scale}</span>}
+                {variant.background && <span>Arka plan: {variant.background}</span>}
+              </div>
+            </button>
           );
         })}
       </div>
@@ -132,7 +108,7 @@ export default function CVPSelector({ sessionId }: CVPSelectorProps) {
         <Button
           onClick={handleConfirm}
           disabled={!selectedVariant || confirming}
-          className="w-full"
+          className="w-full bg-gray-900 text-white hover:bg-gray-800 rounded-xl"
         >
           {confirming && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           {confirming ? "Onaylanıyor..." : "Varyantı Onayla"}

@@ -4,6 +4,20 @@ import { useEffect, useCallback, useRef, useState } from "react";
 import Link from "next/link";
 import { useWorkspaceStore, PageState } from "@/store/workspaceStore";
 // pdf-utils dinamik import edilmeli — pdfjs-dist SSR'da DOMMatrix hatası verir
+import {
+  CheckCircle2,
+  XCircle,
+  Loader2,
+  Clock,
+  Eye,
+  EyeOff,
+  Upload,
+  Play,
+  Map as MapIcon,
+  FileCode,
+  ZoomIn,
+  ZoomOut,
+} from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -61,20 +75,20 @@ interface WorkspaceClientProps {
 function StatusIcon({ status }: { status: string }) {
   switch (status) {
     case "TAMAMLANDI":
-      return <span className="text-green-600" title="Tamamlandı">✅</span>;
+      return <span title="Tamamlandı"><CheckCircle2 className="h-3.5 w-3.5 text-green-600 shrink-0" /></span>;
     case "ISLENIYOR":
-      return <span className="text-yellow-500 animate-spin inline-block" title="İşleniyor">⟳</span>;
+      return <span title="İşleniyor"><Loader2 className="h-3.5 w-3.5 text-yellow-500 animate-spin shrink-0" /></span>;
     case "HATA":
-      return <span className="text-red-600" title="Hata">❌</span>;
+      return <span title="Hata"><XCircle className="h-3.5 w-3.5 text-red-600 shrink-0" /></span>;
     default:
-      return <span className="text-muted-foreground" title="Bekliyor">⏳</span>;
+      return <span title="Bekliyor"><Clock className="h-3.5 w-3.5 text-muted-foreground shrink-0" /></span>;
   }
 }
 
 function PreviewIcon({ status }: { status: string }) {
   return status === "TAMAMLANDI"
-    ? <span className="text-blue-500" title="Önizleme onaylandı">👁️</span>
-    : <span className="text-muted-foreground/40" title="Önizleme bekleniyor">○</span>;
+    ? <span title="Önizleme onaylandı"><Eye className="h-3.5 w-3.5 text-blue-500 shrink-0" /></span>
+    : <span title="Önizleme bekleniyor"><EyeOff className="h-3.5 w-3.5 text-muted-foreground/40 shrink-0" /></span>;
 }
 
 // ---- Ana bileşen ----
@@ -449,22 +463,22 @@ export default function WorkspaceClient({ job, projectId }: WorkspaceClientProps
     : null;
 
   return (
-    <div className="flex flex-col h-screen overflow-hidden bg-background">
+    <div className="flex flex-col h-screen overflow-hidden bg-white">
       {/* Header */}
       <div className="border-b flex-shrink-0">
         <div className="px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Link
               href={`/panel/yazi/project/${projectId}`}
-              className="text-muted-foreground hover:text-foreground text-sm"
+              className="text-gray-500 hover:text-gray-900 text-sm font-medium transition-colors"
             >
               ← {job.project.name}
             </Link>
             <Separator orientation="vertical" className="h-4" />
             <div className="flex items-center gap-2">
-              <span className="font-medium text-sm">{job.mebKaynak}</span>
-              <Badge variant="outline" className="text-xs">{job.icerikTuru.replace("_", " ")}</Badge>
-              <Badge variant="outline" className="text-xs">{job.sinifDuzeyi}. Sınıf</Badge>
+              <span className="font-semibold text-sm text-gray-900">{job.mebKaynak}</span>
+              <Badge variant="outline" className="text-xs rounded-lg">{job.icerikTuru.replace("_", " ")}</Badge>
+              <Badge variant="outline" className="text-xs rounded-lg">{job.sinifDuzeyi}. Sınıf</Badge>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -473,14 +487,16 @@ export default function WorkspaceClient({ job, projectId }: WorkspaceClientProps
               variant="outline"
               onClick={() => setMapOpen(true)}
               disabled={!pdfFile}
+              className="rounded-lg"
             >
+              <MapIcon className="h-3.5 w-3.5 mr-1.5" />
               Haritala
             </Button>
           </div>
         </div>
 
         {/* Setup özet satırı */}
-        <div className="px-4 pb-2 flex items-center gap-1.5 flex-wrap">
+        <div className="px-4 pb-2.5 flex items-center gap-1.5 flex-wrap bg-gray-50/50">
           <span className="text-xs font-mono text-muted-foreground">{job.projeKodu}</span>
           <span className="text-xs text-muted-foreground">·</span>
           <span className="text-xs text-muted-foreground">{job.egitimKademesi}</span>
@@ -538,10 +554,11 @@ export default function WorkspaceClient({ job, projectId }: WorkspaceClientProps
             <Button
               size="sm"
               variant="outline"
-              className="w-full text-xs"
+              className="w-full text-xs rounded-lg"
               onClick={() => fileInputRef.current?.click()}
             >
-              📄 PDF Yükle
+              <Upload className="h-3.5 w-3.5 mr-1.5" />
+              PDF Yükle
             </Button>
             {pdfFile && (
               <p className="text-xs text-muted-foreground mt-1 truncate">
@@ -552,10 +569,10 @@ export default function WorkspaceClient({ job, projectId }: WorkspaceClientProps
 
           {pageListItems.length > 0 && (
             <div className="p-2 border-b flex gap-1">
-              <Button size="sm" variant="ghost" className="text-xs h-6 flex-1" onClick={selectAll}>
+              <Button size="sm" variant="ghost" className="text-xs h-6 flex-1 font-medium" onClick={selectAll}>
                 Tümü
               </Button>
-              <Button size="sm" variant="ghost" className="text-xs h-6 flex-1" onClick={deselectAll}>
+              <Button size="sm" variant="ghost" className="text-xs h-6 flex-1 font-medium" onClick={deselectAll}>
                 Temizle
               </Button>
             </div>
@@ -566,10 +583,10 @@ export default function WorkspaceClient({ job, projectId }: WorkspaceClientProps
               {pageListItems.map((page) => (
                 <div
                   key={page.sayfaIndex}
-                  className={`flex items-center gap-2 px-2 py-1.5 rounded cursor-pointer text-sm transition-colors ${
+                  className={`flex items-center gap-2 px-2 py-1.5 rounded-lg cursor-pointer text-sm transition-all duration-200 ${
                     activePageIndex === page.sayfaIndex
-                      ? "bg-accent"
-                      : "hover:bg-accent/50"
+                      ? "bg-gray-100 border-l-2 border-gray-900 pl-1.5"
+                      : "hover:bg-gray-50"
                   }`}
                   onClick={() => setActivePage(page.sayfaIndex)}
                 >
@@ -613,8 +630,10 @@ export default function WorkspaceClient({ job, projectId }: WorkspaceClientProps
               variant="outline"
               onClick={handlePreviewConfirm}
               disabled={!pdfFile || activePageIndex == null}
+              className="rounded-lg"
             >
-              👁️ Önizlemeyi Onayla
+              <Eye className="h-3.5 w-3.5 mr-1.5" />
+              Önizlemeyi Onayla
             </Button>
             <Button
               size="sm"
@@ -624,8 +643,19 @@ export default function WorkspaceClient({ job, projectId }: WorkspaceClientProps
                 !pdfFile ||
                 activePage?.onizlemeDurumu !== "TAMAMLANDI"
               }
+              className="bg-gray-900 text-white hover:bg-gray-800 rounded-lg"
             >
-              {processing ? "İşleniyor..." : "▶ İşle"}
+              {processing ? (
+                <>
+                  <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" />
+                  İşleniyor...
+                </>
+              ) : (
+                <>
+                  <Play className="h-3.5 w-3.5 mr-1.5" />
+                  İşle
+                </>
+              )}
             </Button>
             {selectedPages.length > 0 && (
               <Button
@@ -648,16 +678,16 @@ export default function WorkspaceClient({ job, projectId }: WorkspaceClientProps
               className="h-8 w-32 text-xs"
             />
 
-            <div className="ml-auto flex items-center gap-1">
+            <div className="ml-auto flex items-center gap-0.5 rounded-lg border border-gray-200 px-1">
               <Button
                 size="sm"
                 variant="ghost"
                 className="text-xs h-7 w-7 p-0"
                 onClick={() => setZoom((z) => Math.max(0.5, z - 0.25))}
               >
-                −
+                <ZoomOut className="h-3.5 w-3.5" />
               </Button>
-              <span className="text-xs text-muted-foreground w-10 text-center">
+              <span className="text-xs text-gray-500 w-10 text-center font-medium">
                 {Math.round(zoom * 100)}%
               </span>
               <Button
@@ -666,7 +696,7 @@ export default function WorkspaceClient({ job, projectId }: WorkspaceClientProps
                 className="text-xs h-7 w-7 p-0"
                 onClick={() => setZoom((z) => Math.min(3, z + 0.25))}
               >
-                +
+                <ZoomIn className="h-3.5 w-3.5" />
               </Button>
             </div>
           </div>
@@ -717,21 +747,31 @@ export default function WorkspaceClient({ job, projectId }: WorkspaceClientProps
         <div className="w-96 flex flex-col flex-shrink-0 overflow-hidden">
           {/* Çıktı araç çubuğu */}
           <div className="p-3 border-b flex items-center justify-between flex-shrink-0">
-            <span className="text-sm font-medium">Çıktı</span>
+            <span className="text-sm font-semibold text-gray-900 flex items-center gap-1.5">
+              <FileCode className="h-3.5 w-3.5 text-gray-500" />
+              Çıktı
+            </span>
             <div className="flex gap-2">
               <Button
                 size="sm"
                 variant="outline"
                 onClick={handleCopyOutput}
                 disabled={!activePage?.output}
+                className="rounded-lg"
               >
-                {copySuccess ? "✓ Kopyalandı" : "Kopyala"}
+                {copySuccess ? (
+                  <>
+                    <CheckCircle2 className="h-3.5 w-3.5 mr-1 text-green-600" />
+                    Kopyalandı
+                  </>
+                ) : "Kopyala"}
               </Button>
               <Button
                 size="sm"
                 variant="outline"
                 onClick={handleMergeAll}
                 disabled={completedPages.length === 0}
+                className="rounded-lg"
               >
                 Tümünü Birleştir
               </Button>
@@ -741,9 +781,11 @@ export default function WorkspaceClient({ job, projectId }: WorkspaceClientProps
           <ScrollArea className="flex-1 min-h-0">
             <div className="p-3">
               {activePage?.output ? (
-                <pre className="text-xs font-mono whitespace-pre-wrap leading-relaxed break-words">
-                  {activePage.output}
-                </pre>
+                <div className="bg-gray-50 rounded-lg p-3">
+                  <pre className="text-xs font-mono whitespace-pre-wrap leading-relaxed break-words text-gray-800">
+                    {activePage.output}
+                  </pre>
+                </div>
               ) : activePage?.errorCode ? (
                 <Card className="border-destructive/50">
                   <CardHeader className="pb-2">
@@ -790,7 +832,7 @@ export default function WorkspaceClient({ job, projectId }: WorkspaceClientProps
       </div>
 
       {/* Footer */}
-      <div className="border-t px-4 py-2 flex items-center gap-4 text-xs text-muted-foreground flex-shrink-0">
+      <div className="border-t px-4 py-2 flex items-center gap-4 text-xs text-gray-500 flex-shrink-0 bg-gray-50/50">
         <span>Giriş Token: <strong className="text-foreground">{totalInputTokens.toLocaleString()}</strong></span>
         <span>Çıkış Token: <strong className="text-foreground">{totalOutputTokens.toLocaleString()}</strong></span>
         <Separator orientation="vertical" className="h-3" />

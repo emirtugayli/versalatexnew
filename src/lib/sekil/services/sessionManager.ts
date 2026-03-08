@@ -8,13 +8,14 @@ import { getStyleTokenSet } from '../config/styles';
 
 // --- Session CRUD ---
 
-export async function createSession(config: SekilSessionConfig): Promise<SekilSessionState> {
+export async function createSession(config: SekilSessionConfig, projectId?: string): Promise<SekilSessionState> {
   const selectedStyleTokenSet = config.selectedStyleId
     ? getStyleTokenSet(config.selectedStyleId) ?? null
     : null;
 
   const session = await prisma.sekilSession.create({
     data: {
+      projectId: projectId || null,
       level: config.level,
       subject: config.subject,
       subjectLabel: config.subjectLabel,

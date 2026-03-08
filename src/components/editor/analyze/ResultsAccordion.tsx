@@ -40,7 +40,7 @@ export default function ResultsAccordion() {
 
   return (
     <div className="space-y-3">
-      <h3 className="text-sm font-medium">Analiz Sonuçları</h3>
+      <h3 className="text-sm font-semibold text-gray-900">Analiz Sonuçları</h3>
       <Accordion type="multiple" className="space-y-2">
         {entries.map(([layer, result]: [string, LayerResult]) => {
           const hasCritical = result.summary.critical > 0;
@@ -48,27 +48,28 @@ export default function ResultsAccordion() {
             <AccordionItem
               key={layer}
               value={layer}
-              className="border rounded-lg px-4"
+              className="border border-gray-200 rounded-xl px-4"
             >
               <AccordionTrigger className="text-sm py-3">
                 <div className="flex items-center gap-2">
-                  <span className="font-mono font-medium">{layer}</span>
-                  <span className="text-muted-foreground">
+                  <span className="font-mono font-semibold text-gray-900">{layer}</span>
+                  <span className="text-gray-500">
                     {LAYER_LABELS[layer] ?? layer}
                   </span>
                   <Badge
                     variant="outline"
                     className={cn(
-                      "text-xs ml-2",
-                      hasCritical &&
-                        "text-red-700 border-red-200 dark:text-red-400 dark:border-red-800"
+                      "text-xs ml-2 rounded-lg",
+                      hasCritical
+                        ? "text-gray-900 border-gray-400 font-semibold"
+                        : "text-gray-600"
                     )}
                   >
                     {result.summary.total} bulgu
                     {hasCritical && ` (${result.summary.critical} kritik)`}
                   </Badge>
                   {result.status === "ERROR" && (
-                    <Badge variant="destructive" className="text-xs">
+                    <Badge variant="secondary" className="text-xs font-medium">
                       HATA
                     </Badge>
                   )}
@@ -92,24 +93,24 @@ export default function ResultsAccordion() {
                     />
                   ))
                 ) : (
-                  <p className="text-sm text-muted-foreground">
+                  <p className="text-sm text-gray-500">
                     Bu katmanda bulgu yok.
                   </p>
                 )}
 
                 {/* Error info */}
                 {result.error && (
-                  <p className="text-sm text-destructive">{result.error}</p>
+                  <p className="text-sm text-gray-700 bg-gray-100 rounded-lg px-3 py-2">{result.error}</p>
                 )}
 
                 {/* Ham Gemini yanıtı (debug) */}
                 {result.raw && (
                   <Collapsible>
-                    <CollapsibleTrigger className="text-xs text-muted-foreground underline cursor-pointer hover:text-foreground">
+                    <CollapsibleTrigger className="text-xs text-gray-500 underline cursor-pointer hover:text-gray-900">
                       Ham yanıtı göster (debug)
                     </CollapsibleTrigger>
                     <CollapsibleContent>
-                      <pre className="mt-2 p-3 bg-muted rounded-md text-xs font-mono whitespace-pre-wrap break-all max-h-48 overflow-y-auto">
+                      <pre className="mt-2 p-3 bg-gray-50 rounded-xl text-xs font-mono whitespace-pre-wrap break-all max-h-48 overflow-y-auto border border-gray-200">
                         {result.raw}
                       </pre>
                     </CollapsibleContent>

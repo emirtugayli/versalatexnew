@@ -4,7 +4,6 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import {
   Select,
   SelectContent,
@@ -64,13 +63,13 @@ export default function PageLockForm() {
 
   return (
     <div className="space-y-5">
-      <h3 className="text-sm font-medium">Sayfa Kilitleme</h3>
+      <h3 className="text-sm font-semibold text-gray-900">Sayfa Kilitleme</h3>
 
       {/* Sayfa Seçimi */}
       <div className="space-y-2">
         <Label className="text-sm">Analiz Edilecek Sayfa</Label>
         <Select value={selectedPage} onValueChange={setSelectedPage}>
-          <SelectTrigger>
+          <SelectTrigger className="rounded-xl">
             <SelectValue placeholder="Sayfa seçin" />
           </SelectTrigger>
           <SelectContent>
@@ -96,44 +95,43 @@ export default function PageLockForm() {
           value={mebYear}
           onChange={(e) => setMebYear(e.target.value)}
           placeholder="2025-2026"
-          className="font-mono"
+          className="font-mono rounded-xl"
         />
-        <p className="text-xs text-muted-foreground">Format: YYYY-YYYY</p>
+        <p className="text-xs text-gray-500">Format: YYYY-YYYY</p>
       </div>
 
-      {/* Cevap Türü */}
+      {/* Cevap Türü — Card-style buttons */}
       <div className="space-y-2">
         <Label className="text-sm">Cevap Türü</Label>
-        <RadioGroup
-          value={answerType}
-          onValueChange={setAnswerType}
-          className="space-y-2"
-        >
-          <div className="flex items-center gap-2">
-            <RadioGroupItem value="KAPALI" id="ans-kapali" />
-            <Label htmlFor="ans-kapali" className="cursor-pointer text-sm">
-              Kapalı Uçlu (Çoktan Seçmeli)
-            </Label>
-          </div>
-          <div className="flex items-center gap-2">
-            <RadioGroupItem value="ACIK" id="ans-acik" />
-            <Label htmlFor="ans-acik" className="cursor-pointer text-sm">
-              Açık Uçlu
-            </Label>
-          </div>
-          <div className="flex items-center gap-2">
-            <RadioGroupItem value="MEVCUT" id="ans-mevcut" />
-            <Label htmlFor="ans-mevcut" className="cursor-pointer text-sm">
-              Mevcut Cevap Anahtarı
-            </Label>
-          </div>
-        </RadioGroup>
+        <div className="space-y-2">
+          {[
+            { value: "KAPALI", label: "Kapalı Uçlu", desc: "Çoktan Seçmeli" },
+            { value: "ACIK", label: "Açık Uçlu", desc: "Yazılı cevap" },
+            { value: "MEVCUT", label: "Mevcut Cevap Anahtarı", desc: "Var olan anahtar" },
+          ].map((opt) => (
+            <button
+              key={opt.value}
+              type="button"
+              onClick={() => setAnswerType(opt.value)}
+              className={`w-full text-left px-4 py-3 rounded-xl border text-sm transition-all duration-200 cursor-pointer ${
+                answerType === opt.value
+                  ? "border-gray-900 bg-gray-50 shadow-sm"
+                  : "border-gray-200 hover:border-gray-300 hover:bg-gray-50/50"
+              }`}
+            >
+              <span className={`font-medium ${answerType === opt.value ? "text-gray-900" : "text-gray-600"}`}>
+                {opt.label}
+              </span>
+              <p className="text-xs text-gray-500 mt-0.5">{opt.desc}</p>
+            </button>
+          ))}
+        </div>
       </div>
 
       <Button
         onClick={handleLock}
         disabled={locking || !selectedPage}
-        className="w-full"
+        className="w-full bg-gray-900 text-white hover:bg-gray-800 rounded-xl"
       >
         {locking ? "Kilitleniyor..." : "Sayfayı Kilitle"}
       </Button>

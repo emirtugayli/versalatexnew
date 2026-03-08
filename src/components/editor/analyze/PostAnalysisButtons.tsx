@@ -60,6 +60,9 @@ export default function PostAnalysisButtons() {
       if (data.tokenUsage) {
         addTokens(data.tokenUsage.inputTokens, data.tokenUsage.outputTokens);
       }
+      if (data.result?.status === 'ERROR') {
+        setError(data.result.error ?? `${endpoint.toUpperCase()} analiz hatası.`);
+      }
       setResult(data.result);
     } catch {
       setError("Bağlantı hatası.");
@@ -93,12 +96,13 @@ export default function PostAnalysisButtons() {
   return (
     <div className="space-y-4">
       <Separator />
-      <h3 className="text-sm font-medium">Post-Analiz İşlemleri</h3>
+      <h3 className="text-sm font-semibold text-gray-900">Post-Analiz İşlemleri</h3>
 
       <div className="flex flex-wrap gap-2">
         <Button
           variant="outline"
           size="sm"
+          className="rounded-xl"
           onClick={() =>
             callPostLayer("groa", setGroaLoading, setGroaResult)
           }
@@ -109,6 +113,7 @@ export default function PostAnalysisButtons() {
         <Button
           variant="outline"
           size="sm"
+          className="rounded-xl"
           onClick={() =>
             callPostLayer("ank", setAnkLoading, setAnkResult)
           }
@@ -119,6 +124,7 @@ export default function PostAnalysisButtons() {
         <Button
           variant="outline"
           size="sm"
+          className="rounded-xl"
           onClick={() =>
             callPostLayer("hitl", setHitlLoading, setHitlResult)
           }
@@ -129,6 +135,7 @@ export default function PostAnalysisButtons() {
         <Button
           variant="outline"
           size="sm"
+          className="rounded-xl"
           onClick={() =>
             callPostLayer("solve", setSolveLoading, setSolveResult)
           }
@@ -140,6 +147,7 @@ export default function PostAnalysisButtons() {
           <Button
             variant="outline"
             size="sm"
+            className="rounded-xl"
             onClick={() =>
               callPostLayer("comparison", setComparisonLoading, setComparisonResult)
             }
@@ -150,6 +158,7 @@ export default function PostAnalysisButtons() {
         )}
         <Button
           size="sm"
+          className="bg-gray-900 text-white hover:bg-gray-800 rounded-xl"
           onClick={handleDump}
           disabled={dumpLoading}
         >
@@ -159,8 +168,8 @@ export default function PostAnalysisButtons() {
 
       {/* GROA Sonucu — özel layout (pageMatch + analysisSummary) */}
       {groaResult && (
-        <div className="border rounded-lg p-4 space-y-3">
-          <h4 className="text-sm font-medium">GROA Sonucu</h4>
+        <div className="border border-gray-200 rounded-2xl p-5 space-y-3">
+          <h4 className="text-sm font-semibold text-gray-900">GROA Sonucu</h4>
           {groaResult.pageMatch && (
             <div className="space-y-1">
               <div className="flex items-center gap-2">
@@ -213,14 +222,14 @@ export default function PostAnalysisButtons() {
       )}
 
       {/* ANK Sonucu */}
-      {ankResult && ankResult.ankItems && (
-        <div className="border rounded-lg p-4 space-y-3">
-          <h4 className="text-sm font-medium">
+      {ankResult && ankResult.ankItems && ankResult.ankItems.length > 0 && (
+        <div className="border border-gray-200 rounded-2xl p-5 space-y-3">
+          <h4 className="text-sm font-semibold text-gray-900">
             ANK Sonucu ({ankResult.ankItems.length} bulgu)
           </h4>
           <div className="space-y-2">
             {ankResult.ankItems.map((item, i) => (
-              <div key={i} className="border rounded-md p-3 space-y-1 text-sm">
+              <div key={i} className="border border-gray-200 rounded-xl p-3 space-y-1 text-sm">
                 <div className="flex items-center gap-2">
                   <SeverityBadge severity={item.severity} />
                   <span className="font-mono text-xs">
@@ -244,16 +253,24 @@ export default function PostAnalysisButtons() {
           </div>
         </div>
       )}
+      {ankResult && !ankResult.ankItems && ankResult.status !== 'ERROR' && (
+        <div className="border border-gray-200 rounded-2xl p-5">
+          <h4 className="text-sm font-semibold text-gray-900">ANK Sonucu</h4>
+          <p className="text-xs text-gray-500 mt-1">
+            Anlam kayması bulgusu tespit edilmedi.
+          </p>
+        </div>
+      )}
 
       {/* HITL Sonucu */}
       {hitlResult && hitlResult.items && (
-        <div className="border rounded-lg p-4 space-y-3">
-          <h4 className="text-sm font-medium">
+        <div className="border border-gray-200 rounded-2xl p-5 space-y-3">
+          <h4 className="text-sm font-semibold text-gray-900">
             HITL Sonucu ({hitlResult.items.length} madde)
           </h4>
           <div className="space-y-2">
             {hitlResult.items.map((item, i) => (
-              <div key={i} className="border rounded-md p-3 space-y-1 text-sm">
+              <div key={i} className="border border-gray-200 rounded-xl p-3 space-y-1 text-sm">
                 <div className="flex items-center gap-2">
                   <Badge variant="outline" className="text-xs">
                     {item.classification}

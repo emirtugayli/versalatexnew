@@ -1,13 +1,22 @@
 import AppHeader from "@/components/layout/AppHeader";
-import G0SetupForm from "@/components/editor/setup/G0SetupForm";
+import EditorProjectList from "@/components/editor/EditorProjectList";
+import { prisma } from "@/lib/db";
 
-export default function EditorSetupPage() {
+export const dynamic = "force-dynamic";
+
+export default async function EditorPage() {
+  const projects = await prisma.editorProject.findMany({
+    orderBy: { createdAt: "desc" },
+    include: {
+      _count: { select: { sessions: true } },
+    },
+  });
+
   return (
-    <main className="min-h-screen bg-background">
+    <main className="min-h-screen bg-white">
       <AppHeader />
-      <div className="container mx-auto px-6 py-8 max-w-2xl">
-        <h1 className="text-xl font-bold mb-6">Yeni Denetim Oturumu</h1>
-        <G0SetupForm />
+      <div className="container mx-auto px-6 py-8">
+        <EditorProjectList projects={projects} />
       </div>
     </main>
   );

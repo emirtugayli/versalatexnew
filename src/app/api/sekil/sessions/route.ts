@@ -30,7 +30,7 @@ export async function POST(request: Request) {
       compositionInput,
     };
 
-    const session = await createSession(config);
+    const session = await createSession(config, body.projectId);
 
     return NextResponse.json(session, { status: 201 });
   } catch (error) {

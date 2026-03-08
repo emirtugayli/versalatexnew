@@ -12,11 +12,12 @@ import { REPORT_MODE_GATE } from '../config/layers';
 
 // --- Session CRUD ---
 
-export async function createSession(config: EditorSessionConfig): Promise<EditorSessionState> {
+export async function createSession(config: EditorSessionConfig, projectId?: string): Promise<EditorSessionState> {
   const firstReportGate = `L${config.reportMode}`;
 
   const session = await prisma.editorSession.create({
     data: {
+      projectId: projectId || null,
       level: config.level,
       grade: config.grade,
       subject: config.subject,

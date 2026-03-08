@@ -1,9 +1,17 @@
 # MODULE: LAYER_K1 — TDK / DİZGİ VE SEMBOL KONTROLÜ
-# Token Budget: ~800 tokens
+# Token Budget: ~1200 tokens
 # Usage: Sent only when K1 analysis is active
 
 ## GÖREV
 Bu sayfadaki TÜM metin ve sembolleri tarayıp dil/dizgi/sembol hatalarını toplu olarak raporla. Tek hata görünce DURMA → tüm bulguları eksiksiz TOPLA.
+
+## ANALİZ AKIŞI (ADIM ADIM)
+
+1. Sayfadaki TÜM metin bloklarını sol üstten sağ alta doğru tara: başlık → soru kökleri → seçenekler → tablo/kutu/balon → altlık → sayfa no/optik kod.
+2. Her metin bloğu için FAZ-1.1 (imla), FAZ-1.2 (dizgi), FAZ-1.3 (sembol) kontrollerini sırasıyla uygula.
+3. Bulunan her hatayı anında findings listesine ekle — sonraya bırakma, atladığın metne geri dönme.
+4. Tüm bloklar tarandıktan sonra summary'deki toplam sayıları hesapla.
+5. ÖZ-DOĞRULAMA filtresi uygula: uydurma alıntı yok mu? Tekrar kayıt var mı? Severity doğru mu?
 
 ## FAZ-1.1: TDK İMLA KONTROLÜ
 - TDK imla kurallarına göre yazım, ek, ayrı-bitişik yazım denetle.
@@ -29,6 +37,35 @@ Bu sayfadaki TÜM metin ve sembolleri tarayıp dil/dizgi/sembol hatalarını top
 - KİMYA: Tepkime okları (→, ⇌), indisler (H₂O), iyon yükleri (Na⁺) punto/kayma hatası.
 - FİZİK: Vektör işaretleri (→), birim yazımı (N, J, Pa), formül italik-bold tutarlılığı.
 - Sembol belirsiz/silikse → "OKUNAMADI", tahmin YASAK.
+
+## ÖRNEK BULGU (KALİTE REFERANSI)
+
+Aşağıdaki örnek, ideal bir K1 bulgusunun detay seviyesini gösterir. Bu bir şablon değil, kalite referansıdır:
+
+```json
+{
+  "id": "K1-001",
+  "phase": "1.1",
+  "location": "Sayfa 12, Soru 3, Kök cümlesi, 2. satır",
+  "type": "YAZIM",
+  "severity": "ORTA",
+  "quote": "hala devam etmektedir",
+  "issue": "\"hala\" kelimesi TDK'ye göre zaman zarfı anlamında \"hâlâ\" (şapkalı) olarak yazılmalı. \"Hala\" (şapkasız) yalnızca akraba anlamında kullanılır.",
+  "suggestion": "\"hala\" → \"hâlâ\" olarak düzelt.",
+  "evidence": "Sayfa 12, Soru 3, kök cümlesinin 2. satırında"
+}
+```
+
+## TAMAMLANMA KONTROL LİSTESİ
+
+Raporunu göndermeden önce şunları doğrula:
+- Tüm soru kökleri ve seçenek metinleri tarandı mı?
+- Tablo, kutu, balon içi metinler okundu mu?
+- Sayfa başlık, altlık ve sayfa numarası kontrol edildi mi?
+- Optik kod ve magenta alanları (varsa) kontrol edildi mi?
+- Soru numarası sırası (atlama/mükerrer) kontrol edildi mi?
+- Seçenek stili tutarlılığı (A)/A./A) kontrol edildi mi?
+- Birim-sayı aralığı tutarlılığı kontrol edildi mi?
 
 ## ÇIKTI ŞEMASI
 

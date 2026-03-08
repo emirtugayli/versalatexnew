@@ -2,18 +2,14 @@
 
 import { useSekilStore } from "@/store/sekilStore";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
 const SCORE_STYLES: Record<string, string> = {
-  EXCELLENT:
-    "bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-400",
-  GOOD: "bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-400",
-  KOŞULLU:
-    "bg-yellow-100 text-yellow-800 dark:bg-yellow-950 dark:text-yellow-400",
-  RISKY:
-    "bg-orange-100 text-orange-800 dark:bg-orange-950 dark:text-orange-400",
-  UNSUITABLE: "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-400",
+  EXCELLENT: "bg-gray-100 text-gray-800 border-gray-300",
+  GOOD: "bg-gray-50 text-gray-700 border-gray-200",
+  KOŞULLU: "bg-gray-100 text-gray-600 border-gray-200",
+  RISKY: "bg-gray-200 text-gray-800 border-gray-400",
+  UNSUITABLE: "bg-gray-300 text-gray-900 border-gray-500 font-semibold",
 };
 
 const SCORE_LABELS: Record<string, string> = {
@@ -50,70 +46,65 @@ export default function EvalPanel() {
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-3">
-        <h3 className="text-sm font-semibold">Pedagojik Değerlendirme</h3>
-        <Badge className={cn("text-sm px-3 py-1", scoreStyle)}>
+        <h3 className="text-sm font-semibold text-gray-900">Pedagojik Değerlendirme</h3>
+        <Badge variant="outline" className={cn("text-sm px-3 py-1", scoreStyle)}>
           {scoreLabel}
         </Badge>
       </div>
 
       <div className="space-y-2">
         {dimensions.map(({ key, data: dim }) => (
-          <Card key={key} className="py-2 gap-1">
-            <CardHeader className="px-4 py-0">
-              <div className="flex items-center justify-between">
-                <CardTitle className="text-xs">
-                  {DIMENSION_LABELS[key]}
-                </CardTitle>
-                <Badge
-                  variant="outline"
-                  className={cn(
-                    "text-xs px-1.5 py-0",
-                    SCORE_STYLES[dim.score]
-                  )}
-                >
-                  {SCORE_LABELS[dim.score] ?? dim.score}
-                </Badge>
-              </div>
-            </CardHeader>
-            <CardContent className="px-4">
-              <p className="text-xs text-muted-foreground">{dim.note}</p>
-            </CardContent>
-          </Card>
+          <div key={key} className="border border-gray-200 rounded-xl p-3 space-y-1">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-medium text-gray-900">
+                {DIMENSION_LABELS[key]}
+              </span>
+              <Badge
+                variant="outline"
+                className={cn(
+                  "text-xs px-1.5 py-0",
+                  SCORE_STYLES[dim.score]
+                )}
+              >
+                {SCORE_LABELS[dim.score] ?? dim.score}
+              </Badge>
+            </div>
+            <p className="text-xs text-gray-500">{dim.note}</p>
+          </div>
         ))}
 
         {/* Answer Leak */}
-        <Card
+        <div
           className={cn(
-            "py-2 gap-1",
-            d.answerLeak.detected && "border-destructive"
+            "border rounded-xl p-3 space-y-1",
+            d.answerLeak.detected
+              ? "border-gray-500"
+              : "border-gray-200"
           )}
         >
-          <CardHeader className="px-4 py-0">
-            <div className="flex items-center justify-between">
-              <CardTitle className="text-xs">Cevap Sızıntısı</CardTitle>
-              <Badge
-                className={cn(
-                  "text-xs px-1.5 py-0",
-                  d.answerLeak.detected
-                    ? "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-400"
-                    : "bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-400"
-                )}
-              >
-                {d.answerLeak.detected ? "Tespit Edildi" : "Temiz"}
-              </Badge>
-            </div>
-          </CardHeader>
-          <CardContent className="px-4">
-            <p className="text-xs text-muted-foreground">
-              {d.answerLeak.note}
-            </p>
-          </CardContent>
-        </Card>
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-medium text-gray-900">Cevap Sızıntısı</span>
+            <Badge
+              variant="outline"
+              className={cn(
+                "text-xs px-1.5 py-0",
+                d.answerLeak.detected
+                  ? "border-gray-500 text-gray-900 font-semibold"
+                  : "border-gray-200 text-gray-600"
+              )}
+            >
+              {d.answerLeak.detected ? "Tespit Edildi" : "Temiz"}
+            </Badge>
+          </div>
+          <p className="text-xs text-gray-500">
+            {d.answerLeak.note}
+          </p>
+        </div>
       </div>
 
       {/* Recommendation */}
       {d.recommendation && (
-        <div className="rounded-md bg-muted/50 p-3 text-sm">
+        <div className="rounded-xl bg-gray-50 border border-gray-200 p-3 text-sm text-gray-700">
           <span className="font-medium">Öneri: </span>
           {d.recommendation}
         </div>

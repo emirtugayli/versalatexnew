@@ -49,18 +49,18 @@ export default function AnalysisProgress() {
 
   return (
     <div className="space-y-5">
-      <h3 className="text-sm font-medium">
+      <h3 className="text-sm font-semibold text-gray-900">
         Analiz Devam Ediyor
         {polledAiModel && polledAiModel !== 'gemini' && (
-          <span className="text-xs text-muted-foreground ml-2">
+          <span className="text-xs text-gray-500 ml-2">
             ({polledAiModel === 'gpt' ? 'GPT-4.1' : 'Hibrit'})
           </span>
         )}
       </h3>
 
-      <Progress value={progressPercent} className="h-2" />
+      <Progress value={progressPercent} className="h-2.5" />
 
-      <div className="space-y-2">
+      <div className="space-y-1">
         {LAYER_ORDER.map((layer, idx) => {
           const isCompleted =
             currentIdx > idx ||
@@ -73,24 +73,26 @@ export default function AnalysisProgress() {
             <div
               key={layer}
               className={cn(
-                "flex items-center gap-3 text-sm py-1",
-                isPending && "text-muted-foreground"
+                "flex items-center gap-3 text-sm py-2 px-3 rounded-lg",
+                isCompleted && "bg-gray-50",
+                isRunning && "bg-gray-100",
+                isPending && "text-gray-400"
               )}
             >
               {isCompleted && (
-                <Check className="h-4 w-4 text-green-600 dark:text-green-400" />
+                <Check className="h-4 w-4 text-gray-700" />
               )}
               {isRunning && (
-                <Loader2 className="h-4 w-4 animate-spin text-primary" />
+                <Loader2 className="h-4 w-4 animate-spin text-gray-900" />
               )}
               {isPending && <Circle className="h-4 w-4" />}
-              <span className="font-mono">{layer}</span>
+              <span className={cn("font-mono", isRunning && "font-medium text-gray-900")}>{layer}</span>
             </div>
           );
         })}
       </div>
 
-      <p className="text-xs text-muted-foreground">
+      <p className="text-xs text-gray-500">
         Analiz tamamlanana kadar lütfen bekleyin. Bu işlem birkaç dakika
         sürebilir.
       </p>

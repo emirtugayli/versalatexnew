@@ -1,4 +1,8 @@
+"use client";
+
 import Link from "next/link";
+import { motion, useInView, useScroll } from "framer-motion";
+import { useRef, useEffect, useState } from "react";
 import {
   FileText,
   ScanSearch,
@@ -24,7 +28,16 @@ import {
   Settings,
   BarChart3,
   Puzzle,
+  BookOpenCheck,
+  ShieldCheck,
 } from "lucide-react";
+import {
+  AnimatedSection,
+  StaggerContainer,
+  StaggerItem,
+} from "@/components/landing/AnimatedSection";
+import { CountUp } from "@/components/landing/CountUp";
+import { FloatingShapes } from "@/components/landing/FloatingShapes";
 
 /* ───────────────── Data ───────────────── */
 
@@ -34,136 +47,145 @@ const modules = [
     title: "Yazı Aracı",
     subtitle: "Dizgi Motoru",
     description:
-      "PDF ve görsel kaynaklardan eğitim içeriklerini otomatik olarak InDesign JSX scriptine uyumlu yapılandırılmış veri bloklarına dönüştürün.",
+      "Kaynak materyallerden yapılandırılmış veri bloklarına otomatik dönüşüm. InDesign JSX uyumlu çıktı ile dizgi sürecinizi uçtan uca otomatikleştirin.",
     features: [
-      "Otomatik tip analizi",
+      "Otomatik içerik tip analizi",
       "MAGENTA kod üretimi",
-      "MEB kazanım eşleştirme",
-      "Sütun okuma desteği",
+      "MEB müfredat eşleştirme",
+      "Çok sütunlu kaynak desteği",
     ],
+    gradient: "from-gray-50 to-gray-100",
+    iconBg: "bg-gray-100",
+    iconColor: "text-gray-700",
   },
   {
     icon: ScanSearch,
     title: "Editör Motoru",
     subtitle: "Denetim Motoru",
     description:
-      "Eğitim materyallerinizi 5 katmanlı AI analiz protokolüyle denetleyin. TDK/imla, pedagoji, mizanpaj, cevap doğrulama ve kazanım uyumu.",
+      "5 katmanlı editoryal denetim protokolü ile içeriklerinizi yayın öncesi kapsamlı analize tabi tutun. Context proofing dahil.",
     features: [
       "K1-K5 katmanlı analiz",
-      "Gerçek zamanlı raporlar",
-      "GROA doğrulama",
+      "Gerçek zamanlı denetim raporları",
+      "GROA güvenilirlik doğrulama",
       "Otomatik DUMP raporu",
     ],
+    gradient: "from-gray-50 to-gray-100",
+    iconBg: "bg-gray-100",
+    iconColor: "text-gray-700",
   },
   {
     icon: Shapes,
     title: "Şekil Motoru",
     subtitle: "Görsel Motoru",
     description:
-      "Eğitim materyalleri için pedagojik görseller üretin. Soru analizi, kompozisyon planlama ve AI destekli görsel render pipeline.",
+      "Pedagojik görselleri AI ile üretin. Soru analizi, kompozisyon planlama ve kademe bazlı görsel render pipeline.",
     features: [
       "22 pedagojik stil",
       "FAZ-READ soru analizi",
       "Kademeye uygun üretim",
       "Kapalı sistem kontrolü",
     ],
+    gradient: "from-gray-50 to-gray-100",
+    iconBg: "bg-gray-100",
+    iconColor: "text-gray-700",
   },
 ];
 
 const features = [
   {
-    icon: ScanSearch,
-    title: "Yüksek Doğruluk OCR",
+    icon: BookOpenCheck,
+    title: "Context Proofing",
     description:
-      "Herhangi bir PDF veya görsel kaynağı yükleyin — gelişmiş AI ile içerik yapısını analiz eder, metin ve görselleri ayırır.",
+      "İçerik bağlamını doğrulayan yapay zeka — kelime düzeyinde değil, anlam düzeyinde denetim. Pedagojik tutarlılık ve konu bütünlüğü kontrolü.",
+  },
+  {
+    icon: ShieldCheck,
+    title: "Editoryal Uyumluluk Denetimi",
+    description:
+      "TDK/imla, pedagojik doğruluk, mizanpaj tutarlılığı, cevap doğrulama ve müfredat uyumu — 5 katmanlı editoryal denetim protokolü.",
   },
   {
     icon: Layers,
-    title: "Modüler Prompt Mimarisi",
+    title: "Modüler AI Pipeline",
     description:
-      "Akıllı prompt yapılandırması ile %93 token tasarrufu. Her işlem için optimize edilmiş, modüler AI çağrıları.",
-  },
-  {
-    icon: Shield,
-    title: "5 Katmanlı Denetim",
-    description:
-      "K1'den K5'e kapsamlı analiz protokolü: TDK/imla, pedagoji, mizanpaj, cevap doğrulama ve kazanım uyumu.",
+      "%93 token optimizasyonu ile maliyet-verimli yapay zeka çağrıları. Her operasyon için ayrı ayrı optimize edilmiş modüler prompt mimarisi.",
   },
   {
     icon: FileCode,
-    title: "InDesign Uyumlu Çıktı",
+    title: "InDesign Entegrasyonu",
     description:
-      "Oluşturulan yapılandırılmış veri blokları doğrudan InDesign JSX scriptlerine aktarılır. Anında dizgiye hazır.",
+      "Yapılandırılmış veri blokları doğrudan InDesign JSX scriptlerine aktarılır. Sıfır manuel müdahale ile baskıya hazır çıktı.",
   },
   {
     icon: Palette,
-    title: "22 Pedagojik Stil",
+    title: "Pedagojik Görsel Üretimi",
     description:
-      "İlkokul, ortaokul ve lise kademelerine uygun görsel üretim. Her kademe için özel stil ve detay seviyesi.",
+      "22 farklı akademik stil ile ilkokul, ortaokul ve lise kademelerine uygun görsel üretim. Her kademe için özel detay seviyesi.",
   },
   {
     icon: GraduationCap,
-    title: "MEB Kazanım Eşleştirme",
+    title: "MEB Müfredat Eşleştirme",
     description:
-      "İçeriklerinizi MEB müfredatına otomatik eşleştirin. Kazanım kodları ve açıklamaları ile uyum kontrolü.",
+      "Kazanım kodları ile otomatik içerik-müfredat uyum kontrolü. İçeriklerinizin MEB standartlarına tam uyumunu garanti edin.",
   },
 ];
 
 const pipelineSteps = [
   {
     icon: Upload,
-    title: "Kaynak Analizi",
-    description: "PDF/görsel yüklenir",
+    title: "İçerik Alımı",
+    description: "PDF ve görsel kaynaklar analiz edilir",
   },
   {
     icon: Brain,
-    title: "AI İşleme",
-    description: "İçerik yapılandırılır",
+    title: "Yapısal Dönüşüm",
+    description: "Veri blokları oluşturulur",
   },
   {
     icon: ClipboardCheck,
-    title: "Denetim Raporu",
-    description: "5 katman kontrol",
+    title: "Editoryal Denetim",
+    description: "Context proofing + K1-K5",
   },
   {
     icon: Check,
-    title: "Onaylı Çıktı",
-    description: "InDesign'a hazır",
+    title: "Yayın Onayı",
+    description: "InDesign'a hazır çıktı",
   },
 ];
 
 const qualityFeatures = [
   {
     icon: Brain,
-    title: "Çok Katmanlı AI Motoru",
+    title: "Context-Aware AI Analizi",
     description:
-      "Gemini 2.5 Flash ve 3 Flash Preview modelleri ile her içerik tipi için optimize edilmiş işleme.",
+      "Bağlam farkındalığına sahip yapay zeka, içerik tutarlılığını cümle düzeyinde değil konu bütünlüğü düzeyinde denetler.",
   },
   {
     icon: Eye,
-    title: "GROA Doğrulama",
+    title: "Güvenilirlik Skoru Sistemi",
     description:
-      "Her çıktıda güvenilirlik kontrolü. Düşük güvenli sonuçlar otomatik olarak işaretlenir.",
+      "Her çıktıya atanan bağımsız skor ile kalite şeffaflığı. Eşik altı sonuçlar otomatik olarak insan onayına yönlendirilir.",
   },
   {
     icon: BarChart3,
-    title: "Gerçek Zamanlı Raporlar",
+    title: "Operasyonel Şeffaflık",
     description:
-      "İşlem sırasında anlık bulgu ve hata raporları. Her adımda neler olduğunu görün.",
+      "Süreç boyunca anlık raporlama. Hangi katmanda hangi bulgular tespit edildi, gerçek zamanlı izleyin.",
   },
   {
     icon: Puzzle,
-    title: "Modüler Mimari",
+    title: "Bağımsız Modül Mimarisi",
     description:
-      "İhtiyacınıza göre modül seçin. Yazı, denetim ve görsel motorlarını bağımsız veya birlikte kullanın.",
+      "Dizgi, denetim ve görsel motorlarını ihtiyaca göre ayrı ayrı veya entegre olarak devreye alın.",
   },
 ];
 
 const stats = [
-  { value: "%93", label: "Token Tasarrufu", icon: Zap },
-  { value: "5", label: "Katmanlı Denetim", icon: Layers },
-  { value: "22", label: "Pedagojik Stil", icon: Palette },
-  { value: "3", label: "Modül, Tek Platform", icon: Settings },
+  { value: "%93", label: "Maliyet Optimizasyonu", icon: Zap },
+  { value: "5", label: "Editoryal Denetim Katmanı", icon: Layers },
+  { value: "22", label: "Akademik Görsel Stili", icon: Palette },
+  { value: "3", label: "Entegre Üretim Modülü", icon: Settings },
 ];
 
 const testimonials = [
@@ -178,11 +200,112 @@ const testimonials = [
     title: "Editör, Beta Eğitim Yayıncılık",
   },
   {
-    text: "5 katmanlı denetim sistemi işimizi çok kolaylaştırdı. TDK kontrolünden kazanım uyumuna kadar her şeyi tek platformda yapıyoruz. DUMP raporları çok detaylı.",
+    text: "5 katmanlı denetim sistemi işimizi çok kolaylaştırdı. TDK kontrolünden kazanım uyumuna kadar her şeyi tek platformda yapıyoruz. Context proofing özelliği çığır açtı.",
     name: "Can S.",
     title: "Yayın Koordinatörü, Delta Yayınları",
   },
 ];
+
+/* ───────────────── Navbar ───────────────── */
+
+function Navbar() {
+  const [scrolled, setScrolled] = useState(false);
+  const { scrollYProgress } = useScroll();
+
+  useEffect(() => {
+    const unsubscribe = scrollYProgress.on("change", (latest) => {
+      setScrolled(latest > 0.02);
+    });
+    return () => unsubscribe();
+  }, [scrollYProgress]);
+
+  return (
+    <nav
+      className={`sticky top-0 z-50 border-b transition-all duration-300 ${
+        scrolled
+          ? "bg-white/80 backdrop-blur-xl border-gray-200 shadow-sm"
+          : "bg-transparent border-transparent"
+      }`}
+    >
+      <div className="container mx-auto px-6 py-4 flex items-center justify-between">
+        <motion.span
+          initial={{ opacity: 0, x: -20 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.5 }}
+          className="text-2xl font-bold tracking-tight text-gray-900"
+        >
+          VersaLatex
+        </motion.span>
+        <motion.div
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.1 }}
+          className="hidden md:flex items-center gap-8 text-sm font-medium text-gray-500"
+        >
+          <a
+            href="#nasil-calisir"
+            className="hover:text-gray-900 transition-colors"
+          >
+            Nasıl Çalışır?
+          </a>
+          <a
+            href="#ozellikler"
+            className="hover:text-gray-900 transition-colors"
+          >
+            Platform Avantajları
+          </a>
+          <a href="#moduller" className="hover:text-gray-900 transition-colors">
+            Modüller
+          </a>
+        </motion.div>
+        <motion.div
+          initial={{ opacity: 0, x: 20 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.5 }}
+        >
+          <Link
+            href="/giris"
+            className="px-5 py-2.5 rounded-lg bg-gray-900 hover:bg-gray-800 text-white text-sm font-medium transition-all duration-200 hover:shadow-lg hover:shadow-gray-300/50"
+          >
+            Giriş Yap
+          </Link>
+        </motion.div>
+      </div>
+    </nav>
+  );
+}
+
+/* ───────────────── Hero Word Animation ───────────────── */
+
+function AnimatedWords({
+  text,
+  className,
+  delay = 0,
+}: {
+  text: string;
+  className?: string;
+  delay?: number;
+}) {
+  return (
+    <span className={className}>
+      {text.split(" ").map((word, i) => (
+        <motion.span
+          key={i}
+          initial={{ opacity: 0, filter: "blur(8px)", y: 10 }}
+          animate={{ opacity: 1, filter: "blur(0px)", y: 0 }}
+          transition={{
+            duration: 0.4,
+            delay: delay + i * 0.08,
+            ease: "easeOut",
+          }}
+          className="inline-block mr-[0.3em]"
+        >
+          {word}
+        </motion.span>
+      ))}
+    </span>
+  );
+}
 
 /* ───────────────── Component ───────────────── */
 
@@ -190,135 +313,147 @@ export default function LandingPage() {
   return (
     <main className="min-h-screen bg-white text-gray-900">
       {/* ── 1. Navbar ── */}
-      <nav className="sticky top-0 z-50 bg-white/80 backdrop-blur-lg border-b border-gray-200">
-        <div className="container mx-auto px-6 py-4 flex items-center justify-between">
-          <span className="text-2xl font-bold tracking-tight text-gray-900">
-            VersaLatex
-          </span>
-          <div className="hidden md:flex items-center gap-8 text-sm font-medium text-gray-500">
+      <Navbar />
+
+      {/* ── 2. Hero ── */}
+      <section className="relative overflow-hidden">
+        <FloatingShapes />
+        <div className="relative z-10 container mx-auto px-6 pt-20 pb-20 max-w-4xl text-center">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.5, ease: "easeOut" }}
+            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gray-100 border border-gray-200 text-gray-700 text-sm font-medium mb-8"
+          >
+            <motion.div
+              animate={{ rotate: [0, 15, -15, 0] }}
+              transition={{ duration: 2, repeat: Infinity, repeatDelay: 3 }}
+            >
+              <Sparkles className="h-4 w-4" />
+            </motion.div>
+            AI Destekli Eğitim Yayıncılığı Platformu
+          </motion.div>
+
+          <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight mb-6 leading-tight">
+            <AnimatedWords
+              text="Yayıncılık Operasyonlarınızı"
+              delay={0.3}
+            />
+            <br />
+            <AnimatedWords
+              text="Dijitalleştirin"
+              className="bg-clip-text text-transparent bg-gradient-to-r from-gray-900 via-gray-600 to-gray-400"
+              delay={0.6}
+            />
+          </h1>
+
+          <motion.p
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 1 }}
+            className="text-lg md:text-xl text-gray-500 mb-10 max-w-2xl mx-auto leading-relaxed"
+          >
+            Kaynak materyallerden baskıya hazır InDesign çıktısına — yapay zeka
+            destekli dizgi, editoryal denetim ve görsel üretim süreçlerinizi tek
+            platformda yönetin.
+          </motion.p>
+
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 1.2 }}
+            className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-12"
+          >
+            <Link
+              href="/giris"
+              className="group inline-flex items-center gap-2 px-8 py-3.5 rounded-lg bg-gray-900 hover:bg-gray-800 text-white text-base font-semibold transition-all duration-200 shadow-lg shadow-gray-300/50 hover:shadow-xl hover:shadow-gray-300/50"
+            >
+              Hemen Başlayın
+              <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
+            </Link>
             <a
               href="#nasil-calisir"
-              className="hover:text-gray-900 transition-colors"
+              className="inline-flex items-center gap-2 px-8 py-3.5 rounded-lg border border-gray-300 text-gray-700 text-base font-medium hover:border-gray-500 hover:text-gray-900 transition-all duration-200"
             >
               Nasıl Çalışır?
             </a>
-            <a
-              href="#ozellikler"
-              className="hover:text-gray-900 transition-colors"
-            >
-              Özellikler
-            </a>
-            <a
-              href="#moduller"
-              className="hover:text-gray-900 transition-colors"
-            >
-              Modüller
-            </a>
-          </div>
-          <Link
-            href="/giris"
-            className="px-5 py-2.5 rounded-lg bg-gray-900 hover:bg-gray-800 text-white text-sm font-medium transition-colors"
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.8, delay: 1.5 }}
+            className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-gray-400"
           >
-            Giriş Yap
-          </Link>
-        </div>
-      </nav>
-
-      {/* ── 2. Hero ── */}
-      <section className="container mx-auto px-6 pt-20 pb-16 max-w-4xl text-center">
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gray-100 border border-gray-200 text-gray-700 text-sm font-medium mb-8">
-          <Sparkles className="h-4 w-4" />
-          AI Destekli Eğitim Yayıncılığı Platformu
-        </div>
-
-        <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight mb-6 leading-tight">
-          Eğitim İçeriklerinizi Dönüştürün,
-          <br />
-          <span className="text-gray-500">
-            Dakikalar İçinde Dizin
-          </span>
-        </h1>
-
-        <p className="text-lg md:text-xl text-gray-500 mb-10 max-w-2xl mx-auto leading-relaxed">
-          PDF ve görsel kaynaklarınızdan InDesign-uyumlu veri blokları
-          oluşturun. AI ile denetleyin, pedagojik görseller üretin.
-        </p>
-
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-12">
-          <Link
-            href="/giris"
-            className="inline-flex items-center gap-2 px-8 py-3.5 rounded-lg bg-gray-900 hover:bg-gray-800 text-white text-base font-semibold transition-colors shadow-lg shadow-gray-300"
-          >
-            Hemen Başlayın
-            <ArrowRight className="h-5 w-5" />
-          </Link>
-          <a
-            href="#nasil-calisir"
-            className="inline-flex items-center gap-2 px-8 py-3.5 rounded-lg border border-gray-300 text-gray-700 text-base font-medium hover:border-gray-500 hover:text-gray-900 transition-colors"
-          >
-            Nasıl Çalışır?
-          </a>
-        </div>
-
-        <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-gray-400">
-          <span>3 Modül</span>
-          <span className="hidden sm:inline text-gray-300">&middot;</span>
-          <span>22 Pedagojik Stil</span>
-          <span className="hidden sm:inline text-gray-300">&middot;</span>
-          <span>%93 Token Tasarrufu</span>
-          <span className="hidden sm:inline text-gray-300">&middot;</span>
-          <span>5 Katmanlı Denetim</span>
-          <span className="hidden sm:inline text-gray-300">&middot;</span>
-          <span>InDesign Uyumlu</span>
+            {[
+              "Uçtan Uca Otomasyon",
+              "Editoryal Denetim Protokolü",
+              "Context Proofing",
+              "InDesign Entegrasyonu",
+              "Müfredat Uyum Kontrolü",
+            ].map((item, i) => (
+              <span key={i} className="flex items-center gap-2">
+                {i > 0 && (
+                  <span className="hidden sm:inline text-gray-300">
+                    &middot;
+                  </span>
+                )}
+                {item}
+              </span>
+            ))}
+          </motion.div>
         </div>
       </section>
 
       {/* ── 3. Nasıl Çalışır? ── */}
       <section id="nasil-calisir" className="bg-gray-50 py-20">
         <div className="container mx-auto px-6 max-w-5xl">
-          <p className="text-sm font-semibold text-gray-400 tracking-wide uppercase text-center mb-3">
-            Nasıl Çalışır?
-          </p>
-          <h2 className="text-3xl md:text-4xl font-bold text-center mb-4">
-            Üç Adımda Yayına Hazır İçerik
-          </h2>
-          <p className="text-gray-500 text-center max-w-2xl mx-auto mb-16">
-            Kaynaklarınızı yükleyin, AI işlemeye bırakın, InDesign&apos;a hazır
-            çıktıyı indirin.
-          </p>
+          <AnimatedSection className="text-center mb-16">
+            <p className="text-sm font-semibold text-gray-400 tracking-wide uppercase mb-3">
+              Süreç
+            </p>
+            <h2 className="text-3xl md:text-4xl font-bold mb-4">
+              Üç Adımda Baskıya Hazır İçerik
+            </h2>
+            <p className="text-gray-500 max-w-2xl mx-auto">
+              Kaynaklarınızı yükleyin, AI yapılandırsın, baskıya hazır çıktıyı
+              indirin.
+            </p>
+          </AnimatedSection>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 relative">
-            {/* Connector lines (desktop only) */}
-            <div className="hidden md:block absolute top-16 left-[calc(33.33%+0.5rem)] w-[calc(33.33%-1rem)] h-0.5 bg-gray-300" />
-            <div className="hidden md:block absolute top-16 left-[calc(66.66%+0.5rem)] w-[calc(33.33%-1rem)] h-0.5 bg-gray-300" />
+          <StaggerContainer className="grid grid-cols-1 md:grid-cols-3 gap-8">
 
             {[
               {
                 step: 1,
                 icon: Upload,
-                title: "Yükle",
+                title: "Kaynak Entegrasyonu",
                 desc: "PDF veya görsel kaynaklarınızı platforma yükleyin. Soru bankası, deneme, konu anlatımı — her format desteklenir.",
               },
               {
                 step: 2,
                 icon: Sparkles,
-                title: "AI İşlesin",
-                desc: "Gemini AI motorumuz içeriğinizi analiz eder, yapılandırır ve InDesign uyumlu veri bloklarına dönüştürür.",
+                title: "AI Yapılandırma",
+                desc: "Çok katmanlı AI motorumuz içeriğinizi analiz eder, yapılandırır ve InDesign uyumlu veri bloklarına dönüştürür.",
               },
               {
                 step: 3,
                 icon: Download,
-                title: "İndirin & Kullanın",
-                desc: "Oluşturulan JSX scriptlerini InDesign'a aktarın. Anında dizgiye hazır çıktı alın.",
+                title: "Baskıya Hazır Çıktı",
+                desc: "Oluşturulan JSX scriptlerini InDesign'a aktarın. Editoryal denetimden geçmiş, anında dizgiye hazır çıktı.",
               },
             ].map((item) => {
               const Icon = item.icon;
               return (
-                <div key={item.step} className="text-center">
+                <StaggerItem key={item.step} className="text-center">
                   <div className="relative inline-block mb-6">
-                    <div className="w-20 h-20 rounded-2xl bg-white border-2 border-gray-200 shadow-sm flex items-center justify-center mx-auto">
+                    <motion.div
+                      whileHover={{ scale: 1.05, rotate: 2 }}
+                      transition={{ type: "spring", stiffness: 300 }}
+                      className="w-20 h-20 rounded-2xl bg-white border-2 border-gray-200 shadow-sm flex items-center justify-center mx-auto"
+                    >
                       <Icon className="h-8 w-8 text-gray-700" />
-                    </div>
+                    </motion.div>
                     <span className="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-gray-900 text-white text-xs font-bold flex items-center justify-center shadow">
                       {item.step}
                     </span>
@@ -327,284 +462,302 @@ export default function LandingPage() {
                   <p className="text-sm text-gray-500 leading-relaxed max-w-xs mx-auto">
                     {item.desc}
                   </p>
-                </div>
+                </StaggerItem>
               );
             })}
-          </div>
+          </StaggerContainer>
         </div>
       </section>
 
       {/* ── 4. Modül Vitrin ── */}
       <section id="moduller" className="py-20">
         <div className="container mx-auto px-6 max-w-6xl">
-          <p className="text-sm font-semibold text-gray-400 tracking-wide uppercase text-center mb-3">
-            Üç Modül, Tek Platform
-          </p>
-          <h2 className="text-3xl md:text-4xl font-bold text-center mb-4">
-            Her İhtiyaca Özel AI Motoru
-          </h2>
-          <p className="text-gray-500 text-center max-w-2xl mx-auto mb-16">
-            Dizgiden denetime, görselden analize — tüm üretim hattınız tek
-            platformda.
-          </p>
+          <AnimatedSection className="text-center mb-16">
+            <p className="text-sm font-semibold text-gray-400 tracking-wide uppercase mb-3">
+              Üç Modül, Tek Platform
+            </p>
+            <h2 className="text-3xl md:text-4xl font-bold mb-4">
+              Her Operasyona Özel AI Motoru
+            </h2>
+            <p className="text-gray-500 max-w-2xl mx-auto">
+              Dizgiden editoryal denetime, görsel üretimden müfredat analizine —
+              tüm üretim hattınız tek platformda.
+            </p>
+          </AnimatedSection>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <StaggerContainer className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {modules.map((mod) => {
               const Icon = mod.icon;
               return (
-                <div
-                  key={mod.title}
-                  className="rounded-2xl border border-gray-200 bg-white shadow-sm hover:shadow-lg transition-all duration-300 p-8 flex flex-col gap-5"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="p-3 rounded-xl bg-gray-100">
-                      <Icon className="h-6 w-6 text-gray-700" />
+                <StaggerItem key={mod.title}>
+                  <motion.div
+                    whileHover={{
+                      scale: 1.02,
+                      y: -4,
+                      transition: { duration: 0.2 },
+                    }}
+                    className={`rounded-2xl border border-gray-200 bg-gradient-to-br ${mod.gradient} shadow-sm hover:shadow-xl transition-shadow duration-300 p-8 flex flex-col gap-5 h-full`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className={`p-3 rounded-xl ${mod.iconBg}`}>
+                        <Icon className={`h-6 w-6 ${mod.iconColor}`} />
+                      </div>
+                      <div>
+                        <h3 className="text-lg font-semibold">{mod.title}</h3>
+                        <p className="text-xs text-gray-400">{mod.subtitle}</p>
+                      </div>
                     </div>
-                    <div>
-                      <h3 className="text-lg font-semibold">{mod.title}</h3>
-                      <p className="text-xs text-gray-400">{mod.subtitle}</p>
-                    </div>
-                  </div>
-                  <p className="text-sm text-gray-500 leading-relaxed">
-                    {mod.description}
-                  </p>
-                  <ul className="space-y-2 mt-auto">
-                    {mod.features.map((f) => (
-                      <li
-                        key={f}
-                        className="flex items-center gap-2 text-sm text-gray-700"
-                      >
-                        <Check className="h-4 w-4 text-gray-500 shrink-0" />
-                        {f}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+                    <p className="text-sm text-gray-500 leading-relaxed">
+                      {mod.description}
+                    </p>
+                    <ul className="space-y-2 mt-auto">
+                      {mod.features.map((f) => (
+                        <li
+                          key={f}
+                          className="flex items-center gap-2 text-sm text-gray-700"
+                        >
+                          <Check className="h-4 w-4 text-gray-500 shrink-0" />
+                          {f}
+                        </li>
+                      ))}
+                    </ul>
+                  </motion.div>
+                </StaggerItem>
               );
             })}
-          </div>
+          </StaggerContainer>
         </div>
       </section>
 
-      {/* ── 5. Neden VersaLatex? ── */}
+      {/* ── 5. Platform Avantajları ── */}
       <section id="ozellikler" className="bg-gray-50 py-20">
         <div className="container mx-auto px-6 max-w-6xl">
-          <h2 className="text-3xl md:text-4xl font-bold text-center mb-4">
-            Neden VersaLatex?
-          </h2>
-          <p className="text-gray-500 text-center max-w-2xl mx-auto mb-16">
-            Eğitim yayıncılarının ihtiyaçlarına özel tasarlanmış kapsamlı
-            özellikler.
-          </p>
+          <AnimatedSection className="text-center mb-16">
+            <h2 className="text-3xl md:text-4xl font-bold mb-4">
+              Platform Avantajları
+            </h2>
+            <p className="text-gray-500 max-w-2xl mx-auto">
+              Eğitim yayıncılığı operasyonlarınız için tasarlanmış kurumsal
+              düzeyde özellikler.
+            </p>
+          </AnimatedSection>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {features.slice(0, 4).map((feat) => {
+          <StaggerContainer className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {features.map((feat) => {
               const Icon = feat.icon;
               return (
-                <div
-                  key={feat.title}
-                  className="rounded-2xl border border-gray-200 bg-white p-6 hover:shadow-md transition-shadow"
-                >
-                  <div className="p-2.5 rounded-xl bg-gray-100 w-fit mb-4">
-                    <Icon className="h-5 w-5 text-gray-700" />
-                  </div>
-                  <h3 className="font-semibold mb-2">{feat.title}</h3>
-                  <p className="text-sm text-gray-500 leading-relaxed">
-                    {feat.description}
-                  </p>
-                </div>
+                <StaggerItem key={feat.title}>
+                  <motion.div
+                    whileHover={{
+                      y: -4,
+                      transition: { duration: 0.2 },
+                    }}
+                    className="rounded-2xl border border-gray-200 bg-white p-6 hover:shadow-lg transition-all duration-300 h-full"
+                  >
+                    <div className="p-2.5 rounded-xl bg-gray-100 w-fit mb-4">
+                      <Icon className="h-5 w-5 text-gray-700" />
+                    </div>
+                    <h3 className="font-semibold mb-2">{feat.title}</h3>
+                    <p className="text-sm text-gray-500 leading-relaxed">
+                      {feat.description}
+                    </p>
+                  </motion.div>
+                </StaggerItem>
               );
             })}
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mt-6 max-w-2xl mx-auto">
-            {features.slice(4).map((feat) => {
-              const Icon = feat.icon;
-              return (
-                <div
-                  key={feat.title}
-                  className="rounded-2xl border border-gray-200 bg-white p-6 hover:shadow-md transition-shadow"
-                >
-                  <div className="p-2.5 rounded-xl bg-gray-100 w-fit mb-4">
-                    <Icon className="h-5 w-5 text-gray-700" />
-                  </div>
-                  <h3 className="font-semibold mb-2">{feat.title}</h3>
-                  <p className="text-sm text-gray-500 leading-relaxed">
-                    {feat.description}
-                  </p>
-                </div>
-              );
-            })}
-          </div>
+          </StaggerContainer>
         </div>
       </section>
 
-      {/* ── 6. Kalite Garantisi ── */}
+      {/* ── 6. Kurumsal Kalite Güvencesi ── */}
       <section className="py-20">
         <div className="container mx-auto px-6 max-w-5xl">
-          <p className="text-sm font-semibold text-gray-400 tracking-wide uppercase text-center mb-3">
-            Kalite Garantisi
-          </p>
-          <h2 className="text-3xl md:text-4xl font-bold text-center mb-4">
-            Her Adımda Kontrol Sizde
-          </h2>
-          <p className="text-gray-500 text-center max-w-2xl mx-auto mb-16">
-            VersaLatex sadece üretmez — her çıktıyı ne kadar güvenilir
-            olduğuyla birlikte sunar. Siz onaylamadan hiçbir çıktı
-            kesinleşmez.
-          </p>
+          <AnimatedSection className="text-center mb-16">
+            <p className="text-sm font-semibold text-gray-400 tracking-wide uppercase mb-3">
+              Kurumsal Kalite Güvencesi
+            </p>
+            <h2 className="text-3xl md:text-4xl font-bold mb-4">
+              Uçtan Uca Kalite Kontrol
+            </h2>
+            <p className="text-gray-500 max-w-2xl mx-auto">
+              VersaLatex her çıktıyı bağımsız güvenilirlik skoru ile sunar.
+              İnsan onayı olmadan hiçbir çıktı yayın hattına girmez.
+            </p>
+          </AnimatedSection>
 
           {/* Pipeline */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-16">
+          <StaggerContainer className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-16">
             {pipelineSteps.map((step, i) => {
               const Icon = step.icon;
               const isLast = i === pipelineSteps.length - 1;
               return (
-                <div key={step.title} className="relative text-center">
-                  <div
-                    className={`rounded-2xl border-2 p-6 ${
-                      i === 1
-                        ? "border-gray-400 bg-gray-50"
-                        : "border-gray-200 bg-white"
-                    }`}
+                <StaggerItem key={step.title} className="relative text-center">
+                  <motion.div
+                    whileHover={{ scale: 1.03 }}
+                    className="rounded-2xl border-2 p-6 transition-all duration-200 border-gray-200 bg-white"
                   >
                     <Icon
-                      className={`h-8 w-8 mx-auto mb-3 ${
-                        i === 1 ? "text-gray-900" : "text-gray-400"
-                      }`}
+                      className="h-8 w-8 mx-auto mb-3 text-gray-400"
                     />
-                    <h4 className="font-semibold text-sm mb-1">
-                      {step.title}
-                    </h4>
+                    <h4 className="font-semibold text-sm mb-1">{step.title}</h4>
                     <p className="text-xs text-gray-400">{step.description}</p>
-                  </div>
+                  </motion.div>
                   {!isLast && (
                     <ChevronRight className="hidden md:block absolute top-1/2 -right-3 -translate-y-1/2 h-5 w-5 text-gray-300" />
                   )}
-                </div>
+                </StaggerItem>
               );
             })}
-          </div>
+          </StaggerContainer>
 
           {/* Quality features */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {qualityFeatures.map((qf) => {
               const Icon = qf.icon;
               return (
-                <div
-                  key={qf.title}
-                  className="flex gap-4 p-5 rounded-xl border border-gray-100 bg-gray-50"
-                >
-                  <div className="p-2.5 rounded-xl bg-white border border-gray-200 h-fit">
-                    <Icon className="h-5 w-5 text-gray-700" />
-                  </div>
-                  <div>
-                    <h4 className="font-semibold mb-1">{qf.title}</h4>
-                    <p className="text-sm text-gray-500 leading-relaxed">
-                      {qf.description}
-                    </p>
-                  </div>
-                </div>
+                <StaggerItem key={qf.title}>
+                  <motion.div
+                    whileHover={{ x: 4 }}
+                    className="flex gap-4 p-5 rounded-xl border border-gray-100 bg-gray-50 hover:bg-white hover:shadow-md transition-all duration-200"
+                  >
+                    <div className="p-2.5 rounded-xl bg-white border border-gray-200 h-fit">
+                      <Icon className="h-5 w-5 text-gray-700" />
+                    </div>
+                    <div>
+                      <h4 className="font-semibold mb-1">{qf.title}</h4>
+                      <p className="text-sm text-gray-500 leading-relaxed">
+                        {qf.description}
+                      </p>
+                    </div>
+                  </motion.div>
+                </StaggerItem>
               );
             })}
-          </div>
+          </StaggerContainer>
         </div>
       </section>
 
       {/* ── 7. İstatistikler Bandı ── */}
-      <section className="bg-gray-900 py-16">
+      <section className="bg-gray-900 py-16 overflow-hidden">
         <div className="container mx-auto px-6 max-w-5xl">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+          <StaggerContainer className="grid grid-cols-2 md:grid-cols-4 gap-8">
             {stats.map((stat) => {
               const Icon = stat.icon;
               return (
-                <div key={stat.label} className="text-center">
-                  <Icon className="h-6 w-6 text-gray-400 mx-auto mb-3" />
-                  <div className="text-4xl font-bold text-white mb-1">
-                    {stat.value}
-                  </div>
-                  <div className="text-sm text-gray-400">{stat.label}</div>
-                </div>
+                <StaggerItem key={stat.label} className="text-center">
+                  <motion.div
+                    whileHover={{ scale: 1.05 }}
+                    transition={{ type: "spring", stiffness: 300 }}
+                  >
+                    <Icon className="h-6 w-6 text-gray-400 mx-auto mb-3" />
+                    <div className="text-4xl font-bold text-white mb-1">
+                      <CountUp target={stat.value} />
+                    </div>
+                    <div className="text-sm text-gray-400">{stat.label}</div>
+                  </motion.div>
+                </StaggerItem>
               );
             })}
-          </div>
+          </StaggerContainer>
         </div>
       </section>
 
-      {/* ── 8. Kullanıcı Yorumları ── */}
+      {/* ── 8. Sektörden Geri Bildirimler ── */}
       <section className="py-20">
         <div className="container mx-auto px-6 max-w-6xl">
-          <p className="text-sm font-semibold text-gray-400 tracking-wide uppercase text-center mb-3">
-            Kullanıcı Yorumları
-          </p>
-          <h2 className="text-3xl md:text-4xl font-bold text-center mb-16">
-            Yayıncılar Ne Diyor?
-          </h2>
+          <AnimatedSection className="text-center mb-16">
+            <p className="text-sm font-semibold text-gray-400 tracking-wide uppercase mb-3">
+              Sektörden Geri Bildirimler
+            </p>
+            <h2 className="text-3xl md:text-4xl font-bold">
+              Yayıncılar Ne Diyor?
+            </h2>
+          </AnimatedSection>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <StaggerContainer className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {testimonials.map((t) => (
-              <div
-                key={t.name}
-                className="rounded-2xl border border-gray-200 bg-white p-8 shadow-sm hover:shadow-md transition-shadow"
-              >
-                <div className="flex gap-0.5 mb-4">
-                  {[...Array(5)].map((_, i) => (
-                    <Star
-                      key={i}
-                      className="h-5 w-5 fill-gray-800 text-gray-800"
-                    />
-                  ))}
-                </div>
-                <p className="text-sm text-gray-600 leading-relaxed mb-6">
-                  &ldquo;{t.text}&rdquo;
-                </p>
-                <div className="border-t border-gray-100 pt-4">
-                  <p className="font-semibold text-sm">{t.name}</p>
-                  <p className="text-xs text-gray-400">{t.title}</p>
-                </div>
-              </div>
+              <StaggerItem key={t.name}>
+                <motion.div
+                  whileHover={{
+                    y: -6,
+                    transition: { duration: 0.2 },
+                  }}
+                  className="rounded-2xl border border-gray-200 bg-white p-8 shadow-sm hover:shadow-lg transition-all duration-300 h-full flex flex-col"
+                >
+                  <div className="flex gap-0.5 mb-4">
+                    {[...Array(5)].map((_, i) => (
+                      <motion.div
+                        key={i}
+                        initial={{ opacity: 0, scale: 0 }}
+                        whileInView={{ opacity: 1, scale: 1 }}
+                        viewport={{ once: true }}
+                        transition={{ delay: i * 0.1 }}
+                      >
+                        <Star className="h-5 w-5 fill-amber-400 text-amber-400" />
+                      </motion.div>
+                    ))}
+                  </div>
+                  <p className="text-sm text-gray-600 leading-relaxed mb-6 flex-1">
+                    &ldquo;{t.text}&rdquo;
+                  </p>
+                  <div className="border-t border-gray-100 pt-4">
+                    <p className="font-semibold text-sm">{t.name}</p>
+                    <p className="text-xs text-gray-400">{t.title}</p>
+                  </div>
+                </motion.div>
+              </StaggerItem>
             ))}
-          </div>
+          </StaggerContainer>
         </div>
       </section>
 
       {/* ── 9. CTA Banner ── */}
       <section className="mx-6 mb-20">
-        <div className="max-w-5xl mx-auto rounded-3xl bg-gray-900 p-12 md:p-16 text-center">
-          <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
-            Yayıncılık Sürecinizi Hızlandırın
-          </h2>
-          <p className="text-gray-400 text-lg mb-8 max-w-xl mx-auto">
-            AI destekli üretim platformuyla tanışın. Hemen kullanmaya başlayın.
-          </p>
-          <Link
-            href="/giris"
-            className="inline-flex items-center gap-2 px-8 py-3.5 rounded-lg bg-white text-gray-900 font-semibold hover:bg-gray-100 transition-colors shadow-lg"
+        <AnimatedSection>
+          <motion.div
+            whileHover={{ scale: 1.01 }}
+            transition={{ type: "spring", stiffness: 200 }}
+            className="relative max-w-5xl mx-auto rounded-3xl bg-gray-900 p-12 md:p-16 text-center overflow-hidden"
           >
-            Giriş Yap
-            <ArrowRight className="h-5 w-5" />
-          </Link>
-        </div>
+            {/* Gradient shimmer */}
+            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/[0.03] to-transparent animate-[shimmer_3s_infinite]" />
+            <div className="relative z-10">
+              <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
+                Üretim Hattınızı Güçlendirin
+              </h2>
+              <p className="text-gray-400 text-lg mb-8 max-w-xl mx-auto">
+                Yapay zeka destekli yayıncılık platformuyla operasyonel
+                verimliliğinizi artırın.
+              </p>
+              <Link
+                href="/giris"
+                className="group inline-flex items-center gap-2 px-8 py-3.5 rounded-lg bg-white text-gray-900 font-semibold hover:bg-gray-100 transition-all duration-200 shadow-lg"
+              >
+                Giriş Yap
+                <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
+              </Link>
+            </div>
+          </motion.div>
+        </AnimatedSection>
       </section>
 
       {/* ── 10. Footer ── */}
       <footer className="border-t border-gray-200 bg-gray-50">
         <div className="container mx-auto px-6 py-12 max-w-6xl">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
-            {/* Brand */}
             <div>
               <span className="text-xl font-bold text-gray-900">
                 VersaLatex
               </span>
               <p className="text-sm text-gray-500 mt-3 leading-relaxed">
-                Eğitim yayıncılarının zamanını geri kazandıran AI destekli
-                üretim platformu.
+                Eğitim yayıncılarının operasyonel verimliliğini artıran AI
+                destekli üretim platformu.
               </p>
             </div>
 
-            {/* Ürün */}
             <div>
               <h4 className="font-semibold text-sm text-gray-900 mb-4">
-                Ürün
+                Platform
               </h4>
               <ul className="space-y-2 text-sm text-gray-500">
                 <li>
@@ -612,7 +765,7 @@ export default function LandingPage() {
                     href="#ozellikler"
                     className="hover:text-gray-900 transition-colors"
                   >
-                    Özellikler
+                    Platform Avantajları
                   </a>
                 </li>
                 <li>
@@ -634,31 +787,38 @@ export default function LandingPage() {
               </ul>
             </div>
 
-            {/* Hukuki */}
             <div>
               <h4 className="font-semibold text-sm text-gray-900 mb-4">
                 Hukuki
               </h4>
               <ul className="space-y-2 text-sm text-gray-500">
                 <li>
-                  <a href="#" className="hover:text-gray-900 transition-colors">
+                  <a
+                    href="#"
+                    className="hover:text-gray-900 transition-colors"
+                  >
                     Gizlilik Politikası
                   </a>
                 </li>
                 <li>
-                  <a href="#" className="hover:text-gray-900 transition-colors">
+                  <a
+                    href="#"
+                    className="hover:text-gray-900 transition-colors"
+                  >
                     Kullanım Koşulları
                   </a>
                 </li>
                 <li>
-                  <a href="#" className="hover:text-gray-900 transition-colors">
+                  <a
+                    href="#"
+                    className="hover:text-gray-900 transition-colors"
+                  >
                     KVKK Aydınlatma Metni
                   </a>
                 </li>
               </ul>
             </div>
 
-            {/* İletişim */}
             <div>
               <h4 className="font-semibold text-sm text-gray-900 mb-4">
                 İletişim

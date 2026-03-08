@@ -3,7 +3,6 @@
 import { useCallback } from "react";
 import { useSekilStore } from "@/store/sekilStore";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { ImagePlus, X } from "lucide-react";
@@ -11,17 +10,15 @@ import { cn } from "@/lib/utils";
 
 const MATCH_STYLES: Record<string, { class: string; label: string }> = {
   MATCH: {
-    class:
-      "bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-400",
+    class: "bg-gray-100 text-gray-800 border-gray-300",
     label: "Eşleşiyor",
   },
   PARTIAL: {
-    class:
-      "bg-yellow-100 text-yellow-800 dark:bg-yellow-950 dark:text-yellow-400",
+    class: "bg-gray-200 text-gray-700 border-gray-300",
     label: "Kısmi Eşleşme",
   },
   MISMATCH: {
-    class: "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-400",
+    class: "bg-gray-300 text-gray-900 border-gray-500 font-semibold",
     label: "Uyumsuz",
   },
 };
@@ -61,8 +58,8 @@ export default function GroaPanel() {
   if (!groaResult && showRefUpload) {
     return (
       <div className="space-y-3">
-        <h3 className="text-sm font-semibold">GROA Referans Görseli</h3>
-        <p className="text-xs text-muted-foreground">
+        <h3 className="text-sm font-semibold text-gray-900">GROA Referans Görseli</h3>
+        <p className="text-xs text-gray-500">
           Opsiyonel: Karşılaştırma için bir referans görsel yükleyebilirsiniz.
         </p>
         {groaReferenceBase64 ? (
@@ -70,21 +67,20 @@ export default function GroaPanel() {
             <img
               src={`data:${groaReferenceMimeType};base64,${groaReferenceBase64}`}
               alt="Referans"
-              className="max-h-32 rounded-lg border"
+              className="max-h-32 rounded-xl border border-gray-200"
             />
             <Button
-              variant="destructive"
               size="icon"
-              className="absolute -top-2 -right-2 h-6 w-6"
+              className="absolute -top-2 -right-2 h-6 w-6 bg-gray-900 text-white hover:bg-gray-800"
               onClick={clearGroaReference}
             >
               <X className="h-3 w-3" />
             </Button>
           </div>
         ) : (
-          <label className="inline-flex items-center gap-2 px-3 py-2 border rounded-md cursor-pointer hover:bg-muted/30 transition-colors">
-            <ImagePlus className="h-4 w-4 text-muted-foreground" />
-            <span className="text-sm">Referans Yükle</span>
+          <label className="inline-flex items-center gap-2 px-3 py-2 border border-gray-300 rounded-xl cursor-pointer hover:bg-gray-50 transition-colors">
+            <ImagePlus className="h-4 w-4 text-gray-500" />
+            <span className="text-sm text-gray-700">Referans Yükle</span>
             <input
               type="file"
               accept="image/*"
@@ -106,48 +102,45 @@ export default function GroaPanel() {
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-3">
-        <h3 className="text-sm font-semibold">GROA Doğrulama</h3>
-        <Badge className={cn("text-sm px-3 py-1", matchInfo.class)}>
+        <h3 className="text-sm font-semibold text-gray-900">GROA Doğrulama</h3>
+        <Badge variant="outline" className={cn("text-sm px-3 py-1", matchInfo.class)}>
           {matchInfo.label}
         </Badge>
       </div>
 
       {/* Checks */}
-      <Card className="py-3 gap-2">
-        <CardHeader className="px-4 py-0">
-          <CardTitle className="text-sm">Kontroller</CardTitle>
-        </CardHeader>
-        <CardContent className="px-4">
-          <div className="space-y-2">
-            {d.checks.map((check, i) => (
-              <div key={i} className="flex items-start gap-2 text-sm">
-                <Badge
-                  className={cn(
-                    "text-xs px-1.5 py-0 mt-0.5 shrink-0",
-                    check.result === "OK"
-                      ? "bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-400"
-                      : "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-400"
-                  )}
-                >
-                  {check.result}
-                </Badge>
-                <div>
-                  <span className="font-medium">{check.criterion}</span>
-                  {check.note && (
-                    <p className="text-xs text-muted-foreground mt-0.5">
-                      {check.note}
-                    </p>
-                  )}
-                </div>
+      <div className="border border-gray-200 rounded-xl p-4 space-y-3">
+        <h4 className="text-sm font-semibold text-gray-900">Kontroller</h4>
+        <div className="space-y-2">
+          {d.checks.map((check, i) => (
+            <div key={i} className="flex items-start gap-2 text-sm">
+              <Badge
+                variant="outline"
+                className={cn(
+                  "text-xs px-1.5 py-0 mt-0.5 shrink-0",
+                  check.result === "OK"
+                    ? "text-gray-700 border-gray-300"
+                    : "text-gray-900 border-gray-500 font-semibold"
+                )}
+              >
+                {check.result}
+              </Badge>
+              <div>
+                <span className="font-medium text-gray-900">{check.criterion}</span>
+                {check.note && (
+                  <p className="text-xs text-gray-500 mt-0.5">
+                    {check.note}
+                  </p>
+                )}
               </div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
+            </div>
+          ))}
+        </div>
+      </div>
 
       {/* Recommendation */}
       {d.recommendation && (
-        <div className="rounded-md bg-muted/50 p-3 text-sm">
+        <div className="rounded-xl bg-gray-50 border border-gray-200 p-3 text-sm text-gray-700">
           <span className="font-medium">Öneri: </span>
           {d.recommendation}
         </div>

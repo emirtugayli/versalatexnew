@@ -100,11 +100,12 @@ export default function PDFPanel() {
   return (
     <div className="flex flex-col h-full">
       {/* Toolbar */}
-      <div className="flex items-center justify-between border-b px-4 py-2 shrink-0">
+      <div className="flex items-center justify-between border-b bg-gray-50/50 px-4 py-2 shrink-0">
         <div className="flex items-center gap-2">
           <Button
             variant="outline"
             size="sm"
+            className="rounded-lg"
             onClick={() => fileInputRef.current?.click()}
             disabled={extracting}
           >
@@ -126,7 +127,7 @@ export default function PDFPanel() {
         </div>
 
         {hasPages && (
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1 border border-gray-200 rounded-lg px-1 py-0.5">
             <Button
               variant="ghost"
               size="icon-xs"
@@ -134,7 +135,7 @@ export default function PDFPanel() {
             >
               <ZoomOut className="h-3.5 w-3.5" />
             </Button>
-            <span className="text-xs text-muted-foreground w-12 text-center">
+            <span className="text-xs text-gray-500 w-12 text-center font-mono">
               {Math.round(zoom * 100)}%
             </span>
             <Button
@@ -155,22 +156,25 @@ export default function PDFPanel() {
             onDrop={handleDrop}
             onDragOver={handleDragOver}
             onDragLeave={handleDragLeave}
-            className={`flex flex-col items-center justify-center min-h-[60vh] gap-4 m-4 border-2 border-dashed rounded-lg transition-colors ${
+            className={`flex flex-col items-center justify-center min-h-[60vh] gap-4 m-4 border-2 border-dashed rounded-2xl transition-colors ${
               isDragOver
-                ? "border-primary bg-primary/5"
-                : "border-muted-foreground/25"
+                ? "border-gray-400 bg-gray-50"
+                : "border-gray-300"
             }`}
           >
-            <Upload className="h-10 w-10 text-muted-foreground" />
+            <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gray-100">
+              <Upload className="h-8 w-8 text-gray-400" />
+            </div>
             <div className="text-center">
-              <p className="text-sm font-medium">PDF dosyası yükleyin</p>
-              <p className="text-xs text-muted-foreground mt-1">
+              <p className="text-sm font-medium text-gray-900">PDF dosyası yükleyin</p>
+              <p className="text-xs text-gray-500 mt-1">
                 Sürükle-bırak veya tıklayarak seçin
               </p>
             </div>
             <Button
               variant="outline"
               size="sm"
+              className="rounded-xl"
               onClick={() => fileInputRef.current?.click()}
             >
               Dosya Seç
@@ -195,22 +199,24 @@ export default function PDFPanel() {
 
       {/* Navigation */}
       {hasPages && (
-        <div className="flex items-center justify-center gap-3 border-t px-4 py-2 shrink-0">
+        <div className="flex items-center justify-center gap-3 border-t bg-gray-50/50 px-4 py-2 shrink-0">
           <Button
             variant="ghost"
             size="sm"
+            className="rounded-lg"
             onClick={() => setActivePageIndex(Math.max(0, activePageIndex - 1))}
             disabled={activePageIndex === 0}
           >
             <ChevronLeft className="h-4 w-4 mr-1" />
             Önceki
           </Button>
-          <span className="text-sm font-mono">
+          <span className="text-sm font-mono text-gray-700">
             {activePageIndex + 1} / {pdfTotalPages}
           </span>
           <Button
             variant="ghost"
             size="sm"
+            className="rounded-lg"
             onClick={() =>
               setActivePageIndex(
                 Math.min(pdfTotalPages - 1, activePageIndex + 1)

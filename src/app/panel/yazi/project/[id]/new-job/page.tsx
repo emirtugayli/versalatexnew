@@ -29,7 +29,7 @@ export default async function NewJobPage({
   }
 
   return (
-    <main className="min-h-screen bg-background">
+    <main className="min-h-screen bg-gray-50/50">
       <AppHeader>
         <Link
           href={`/panel/yazi/project/${id}`}
@@ -38,17 +38,19 @@ export default async function NewJobPage({
           ← {project.name}
         </Link>
         <Separator orientation="vertical" className="h-4" />
-        <h1 className="text-xl font-bold">
+        <h1 className="text-xl font-bold text-gray-900">
           {copyFromJob ? "Aynı Setup ile Yeni İş" : "Yeni İş — SETUP"}
         </h1>
       </AppHeader>
       <div className="container mx-auto px-6 py-8 max-w-2xl">
         {copyFromJob && (
-          <div className="mb-4 p-3 bg-blue-50 dark:bg-blue-950 rounded-lg border border-blue-200 dark:border-blue-800 text-sm text-blue-700 dark:text-blue-300">
+          <div className="mb-5 p-4 bg-gray-100 rounded-2xl border border-gray-200 text-sm text-gray-700">
             <strong>{copyFromJob.mebKaynak}</strong> kaynağından SETUP değerleri kopyalandı.
           </div>
         )}
-        <SetupForm projectId={id} copyFromJob={copyFromJob} />
+        <div className="rounded-2xl border border-gray-200 bg-white shadow-sm p-8">
+          <SetupForm projectId={id} copyFromJob={copyFromJob} />
+        </div>
       </div>
     </main>
   );

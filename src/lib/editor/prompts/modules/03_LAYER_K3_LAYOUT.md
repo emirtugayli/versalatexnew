@@ -1,9 +1,18 @@
 # MODULE: LAYER_K3 — GÖRSEL / MİZANPAJ (LAYOUT & MEASURE)
-# Token Budget: ~900 tokens
+# Token Budget: ~1300 tokens
 # Usage: Sent only when K3 analysis is active
 
 ## GÖREV
 Bu sayfadaki tüm mizanpaj, ölçü, hizalama ve baskı güvenliği bulgularını toplu raporla.
+
+## ANALİZ AKIŞI (ADIM ADIM)
+
+1. Sayfa sınırlarını belirle: dört kenar (üst/alt/sol/sağ) margin ve güvenli alan kontrolü (FAZ-3.1).
+2. Tüm kutu, balon ve tablo öğelerini tarayarak padding ve iç taşma kontrolü yap (FAZ-3.2).
+3. Sütunlar arası hizalama, baseline grid ve tablo hizası mantığını kontrol et (FAZ-3.3).
+4. Genel optik denge, beyaz alan dağılımı ve görsel hiyerarşiyi değerlendir (FAZ-3.4).
+5. Baskı güvenliği: overprint riski, DPI/çözünürlük, metin/font scaling kontrolü yap (FAZ-3.5).
+6. ÖZ-DOĞRULAMA filtresi uygula — her bulguda mm ölçüm değeri ve konum bilgisi var mı kontrol et.
 
 ## GENEL KURALLAR
 - ÖLÇÜM_KANITI: Her bulguya mm değeri + konum (Sayfa/Öğe) yazılır; ölçüm belirsizse "OKUNAMADI" yaz, tahmin etme.
@@ -38,6 +47,36 @@ Bu sayfadaki tüm mizanpaj, ölçü, hizalama ve baskı güvenliği bulguların�
 - GÖRSEL ORAN (SCALING): Basık/yayık görüntü var mı?
 - TEXT_SCALING_DENETİMİ: Metinlerin/fontların manuel olarak enine veya boyuna daraltılıp daraltılmadığını kontrol et; bozulma varsa raporla.
 - KALKAN: Baskı parametresi (bleed/crop/renk profili) verilmemişse hüküm verme; "Parametre Yok" notu düş.
+
+## ÖRNEK BULGU (KALİTE REFERANSI)
+
+Aşağıdaki örnek, ideal bir K3 bulgusunun detay seviyesini gösterir. Bu bir şablon değil, kalite referansıdır:
+
+```json
+{
+  "id": "K3-001",
+  "phase": "3.1",
+  "location": "Sayfa 15 / Sol kenar / Soru 12 kök metni",
+  "type": "D11_MARGIN",
+  "severity": "KRİTİK",
+  "overflowType": "güvenli_alan_dışı",
+  "measurement": "8mm",
+  "threshold": "15mm",
+  "issue": "Sol kenar boşluğu 8mm — minimum 15mm eşiğinin altında. Baskıda metin kırpılma riski yüksek.",
+  "suggestion": "Sol margin'i en az 15mm'ye çıkar. Metin bloğunu 7mm sağa kaydır.",
+  "evidence": "Sayfa 15, sol kenar, Soru 12 kök metninin sol başlangıç noktası"
+}
+```
+
+## TAMAMLANMA KONTROL LİSTESİ
+
+Raporunu göndermeden önce şunları doğrula:
+- Dört kenar (üst/alt/sol/sağ) margin kontrolü yapıldı mı?
+- Tüm kutu, balon ve tablo öğelerinde padding kontrol edildi mi?
+- Çift sütun varsa baseline grid uyumu kontrol edildi mi?
+- Soru numarası görsel hiyerarşisi (hanging indent) kontrol edildi mi?
+- Görsel çözünürlük/DPI yeterliliği kontrol edildi mi?
+- Her bulguda mm cinsinden ölçüm ve eşik değeri yazıldı mı?
 
 ## ÇIKTI ŞEMASI
 

@@ -32,13 +32,13 @@ export default function LayerSelector({
 
   return (
     <div className="space-y-5">
-      <h3 className="text-sm font-medium">Analiz Katmanları</h3>
+      <h3 className="text-sm font-semibold text-gray-900">Analiz Katmanları</h3>
 
       {/* Tam Analiz */}
       <Button
         onClick={() => onStartAnalysis("full")}
         disabled={disabled}
-        className="w-full"
+        className="w-full bg-gray-900 text-white hover:bg-gray-800 rounded-xl"
         size="lg"
       >
         Tam Analiz Başlat (K1-K5)
@@ -48,15 +48,15 @@ export default function LayerSelector({
       <button
         type="button"
         onClick={() => setShowSelected(!showSelected)}
-        className="text-sm text-muted-foreground hover:text-foreground transition-colors underline"
+        className="text-sm text-gray-500 hover:text-gray-900 transition-colors underline"
       >
         {showSelected ? "Seçmeli analizi gizle" : "Seçmeli analiz..."}
       </button>
 
       {showSelected && (
-        <div className="space-y-3 border rounded-lg p-4">
+        <div className="space-y-3 border border-gray-200 rounded-xl p-4">
           <div className="flex items-center justify-between">
-            <span className="text-xs text-muted-foreground">
+            <span className="text-xs text-gray-500">
               Çalıştırılacak katmanları seçin
             </span>
             <button
@@ -66,7 +66,7 @@ export default function LayerSelector({
                   selectedLayers.length === allLayers.length ? [] : allLayers
                 )
               }
-              className="text-xs text-muted-foreground hover:text-foreground transition-colors"
+              className="text-xs text-gray-500 hover:text-gray-900 transition-colors"
             >
               {selectedLayers.length === allLayers.length
                 ? "Tümünü Kaldır"
@@ -75,7 +75,7 @@ export default function LayerSelector({
           </div>
 
           {allLayers.map((layer) => (
-            <div key={layer} className="flex items-center gap-3">
+            <div key={layer} className="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-50 transition-colors">
               <Checkbox
                 id={`layer-${layer}`}
                 checked={selectedLayers.includes(layer)}
@@ -85,8 +85,8 @@ export default function LayerSelector({
                 htmlFor={`layer-${layer}`}
                 className="cursor-pointer text-sm"
               >
-                <span className="font-mono font-medium">{layer}</span>{" "}
-                <span className="text-muted-foreground">
+                <span className="font-mono font-medium text-gray-900">{layer}</span>{" "}
+                <span className="text-gray-500">
                   — {LAYER_LABELS[layer]}
                 </span>
               </Label>
@@ -97,7 +97,7 @@ export default function LayerSelector({
             onClick={() => onStartAnalysis("selected")}
             disabled={disabled || selectedLayers.length === 0}
             variant="outline"
-            className="w-full"
+            className="w-full rounded-xl"
           >
             Seçilenleri Çalıştır ({selectedLayers.length})
           </Button>

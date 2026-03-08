@@ -81,16 +81,16 @@ export default function CompositionPanel({
   if (compositionInput === "TEXT") {
     return (
       <div className="flex flex-col h-full p-4 gap-3">
-        <Label className="text-sm font-medium">Kompozisyon Metni</Label>
+        <Label className="text-sm font-semibold text-gray-900">Kompozisyon Metni</Label>
         <Textarea
           value={inputText}
           onChange={(e) => setInputText(e.target.value)}
           placeholder="Soru metnini buraya girin..."
           rows={12}
           disabled={isDisabled}
-          className="flex-1 resize-none"
+          className="flex-1 resize-none rounded-xl"
         />
-        <p className="text-xs text-muted-foreground">
+        <p className="text-xs text-gray-500">
           {inputText.length} karakter
         </p>
       </div>
@@ -103,10 +103,10 @@ export default function CompositionPanel({
 
   return (
     <div className="flex flex-col h-full p-4 gap-3">
-      <Label className="text-sm font-medium">{label}</Label>
+      <Label className="text-sm font-semibold text-gray-900">{label}</Label>
 
       {inputImageBase64 ? (
-        <div className="relative flex-1 flex items-center justify-center bg-muted/30 rounded-lg overflow-hidden">
+        <div className="relative flex-1 flex items-center justify-center bg-gray-50 rounded-2xl overflow-hidden border border-gray-200">
           <img
             src={`data:${inputImageMimeType};base64,${inputImageBase64}`}
             alt="Yüklenen görsel"
@@ -114,9 +114,8 @@ export default function CompositionPanel({
           />
           {!isDisabled && (
             <Button
-              variant="destructive"
               size="icon"
-              className="absolute top-2 right-2 h-7 w-7"
+              className="absolute top-2 right-2 h-7 w-7 bg-gray-900 text-white hover:bg-gray-800"
               onClick={clearInputImage}
             >
               <X className="h-4 w-4" />
@@ -124,9 +123,9 @@ export default function CompositionPanel({
           )}
         </div>
       ) : (
-        <label className="flex-1 flex flex-col items-center justify-center gap-3 border-2 border-dashed rounded-lg cursor-pointer hover:bg-muted/30 transition-colors">
-          <ImagePlus className="h-10 w-10 text-muted-foreground" />
-          <span className="text-sm text-muted-foreground">
+        <label className="flex-1 flex flex-col items-center justify-center gap-3 border-2 border-dashed border-gray-300 rounded-2xl cursor-pointer hover:bg-gray-50 transition-colors">
+          <ImagePlus className="h-10 w-10 text-gray-400" />
+          <span className="text-sm text-gray-500">
             Görsel yüklemek için tıklayın
           </span>
           <input

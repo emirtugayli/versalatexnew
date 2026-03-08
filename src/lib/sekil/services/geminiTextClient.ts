@@ -6,6 +6,7 @@ import {
 import type { GeminiTextCallResult, SekilImageInput } from '../types';
 
 const SEKIL_TEXT_MODEL = 'gemini-3-flash-preview';
+const API_CALL_TIMEOUT_MS = 60_000;
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY ?? "");
 
@@ -57,9 +58,14 @@ async function callWithRetry(
 
   for (let attempt = 0; attempt <= maxRetries; attempt++) {
     try {
-      const result = await model.generateContent({
-        contents: [{ role: "user", parts: userParts }],
-      });
+      const result = await Promise.race([
+        model.generateContent({
+          contents: [{ role: "user", parts: userParts }],
+        }),
+        new Promise<never>((_, reject) =>
+          setTimeout(() => reject(new Error('Gemini API timeout (60s)')), API_CALL_TIMEOUT_MS)
+        ),
+      ]);
 
       const response = result.response;
 
@@ -88,9 +94,16 @@ async function callWithRetry(
         continue;
       }
 
-      // 500 Server error → 1 retry
-      if (message.includes('500') && attempt === 0) {
-        await new Promise(resolve => setTimeout(resolve, 1000));
+      // 500/503 Server error → exponential backoff
+      if ((message.includes('500') || message.includes('503')) && attempt < maxRetries) {
+        const delay = Math.pow(2, attempt) * 1000;
+        await new Promise(resolve => setTimeout(resolve, delay));
+        continue;
+      }
+
+      // Timeout → 1 retry with delay
+      if (message.includes('timeout') && attempt < maxRetries) {
+        await new Promise(resolve => setTimeout(resolve, 2000));
         continue;
       }
 
@@ -99,7 +112,7 @@ async function callWithRetry(
         throw lastError;
       }
 
-      if (attempt >= maxRetries) break;
+      break;
     }
   }
 

@@ -15,8 +15,8 @@ export default function RenderView() {
   if (flowState === "RENDERING") {
     return (
       <div className="flex flex-col items-center justify-center py-12 gap-3">
-        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-        <p className="text-sm text-muted-foreground">Görsel üretiliyor...</p>
+        <Loader2 className="h-8 w-8 animate-spin text-gray-400" />
+        <p className="text-sm text-gray-500">Görsel üretiliyor...</p>
       </div>
     );
   }
@@ -28,31 +28,31 @@ export default function RenderView() {
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <h3 className="text-sm font-semibold">Üretilen Görsel</h3>
-        <div className="flex items-center gap-1">
+        <h3 className="text-sm font-semibold text-gray-900">Üretilen Görsel</h3>
+        <div className="flex items-center gap-1 border border-gray-200 rounded-lg p-0.5">
           <Button
-            variant="outline"
+            variant="ghost"
             size="icon"
-            className="h-7 w-7"
+            className="h-7 w-7 rounded-md"
             onClick={() => setZoom((z) => Math.max(0.25, z - 0.25))}
           >
             <ZoomOut className="h-3.5 w-3.5" />
           </Button>
-          <span className="text-xs text-muted-foreground w-12 text-center">
+          <span className="text-xs text-gray-500 w-12 text-center font-mono">
             {Math.round(zoom * 100)}%
           </span>
           <Button
-            variant="outline"
+            variant="ghost"
             size="icon"
-            className="h-7 w-7"
+            className="h-7 w-7 rounded-md"
             onClick={() => setZoom((z) => Math.min(4, z + 0.25))}
           >
             <ZoomIn className="h-3.5 w-3.5" />
           </Button>
           <Button
-            variant="outline"
+            variant="ghost"
             size="icon"
-            className="h-7 w-7"
+            className="h-7 w-7 rounded-md"
             onClick={() => setZoom(1)}
           >
             <RotateCcw className="h-3.5 w-3.5" />
@@ -60,7 +60,7 @@ export default function RenderView() {
         </div>
       </div>
 
-      <div className="overflow-auto rounded-lg border bg-muted/20 max-h-[500px]">
+      <div className="overflow-auto rounded-2xl border border-gray-200 bg-gray-50/50 max-h-[500px]">
         <div
           className="flex items-center justify-center p-4 min-h-[200px]"
           style={{ transform: `scale(${zoom})`, transformOrigin: "top center" }}

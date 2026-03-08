@@ -125,22 +125,22 @@ export default function AnalysisDashboard({
   ].filter(Boolean);
 
   return (
-    <div className="flex flex-col h-screen bg-background">
+    <div className="flex flex-col h-screen bg-white">
       {/* Header */}
       <AppHeader
         actions={
-          <span className="text-xs text-muted-foreground font-mono">
+          <span className="text-xs text-gray-400 font-mono">
             #{session.id.slice(0, 8)}
           </span>
         }
       >
-        <span className="text-sm text-muted-foreground">Analiz</span>
+        <span className="text-sm text-gray-500">Denetim Analizi</span>
       </AppHeader>
 
       {/* Config Badge Row */}
-      <div className="border-b px-6 py-2 flex items-center gap-2 flex-wrap">
+      <div className="border-b bg-gray-50/50 px-6 py-2 flex items-center gap-2 flex-wrap">
         {configBadges.map((badge, i) => (
-          <Badge key={i} variant="secondary" className="text-xs">
+          <Badge key={i} variant="secondary" className="text-xs font-medium">
             {badge}
           </Badge>
         ))}
@@ -160,7 +160,7 @@ export default function AnalysisDashboard({
       </div>
 
       {/* Footer */}
-      <div className="border-t px-6 py-2 flex items-center justify-between text-xs text-muted-foreground shrink-0">
+      <div className="border-t bg-gray-50/50 px-6 py-2 flex items-center justify-between text-xs text-gray-500 shrink-0">
         <div className="flex items-center gap-4">
           <span>
             Token: {totalInputTokens.toLocaleString("tr-TR")} giriş /{" "}
@@ -169,7 +169,7 @@ export default function AnalysisDashboard({
           <Separator orientation="vertical" className="h-3" />
           <span>Durum: {flowState}</span>
         </div>
-        <span>Oturum: {session.id.slice(0, 12)}</span>
+        <span className="font-mono">Oturum: {session.id.slice(0, 12)}</span>
       </div>
     </div>
   );

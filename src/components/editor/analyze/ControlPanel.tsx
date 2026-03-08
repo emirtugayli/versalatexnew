@@ -49,7 +49,7 @@ export default function ControlPanel() {
         const { base64, mimeType } = await extractPageAsBase64(
           pdfFile,
           i + 1,
-          2.0
+          1.5
         );
         pages.push({ pageIndex: i, imageData: base64, mimeType });
       }
@@ -175,8 +175,11 @@ export default function ControlPanel() {
       case "NO_PDF":
         return (
           <div className="flex flex-col items-center justify-center min-h-[40vh] gap-3 text-center">
-            <Upload className="h-8 w-8 text-muted-foreground" />
-            <p className="text-sm text-muted-foreground">
+            <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gray-100">
+              <Upload className="h-7 w-7 text-gray-400" />
+            </div>
+            <p className="text-sm font-medium text-gray-900">PDF Bekleniyor</p>
+            <p className="text-xs text-gray-500">
               Analiz için sol panelden PDF dosyası yükleyin.
             </p>
           </div>
@@ -185,12 +188,16 @@ export default function ControlPanel() {
       case "PDF_LOADED":
         return (
           <div className="flex flex-col items-center justify-center min-h-[40vh] gap-4 text-center">
-            <FileSearch className="h-8 w-8 text-muted-foreground" />
-            <p className="text-sm">
-              PDF yüklendi ({pdfTotalPages} sayfa). Doküman haritası oluşturmak
-              için taramayı başlatın.
+            <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gray-100">
+              <FileSearch className="h-7 w-7 text-gray-400" />
+            </div>
+            <p className="text-sm font-medium text-gray-900">
+              PDF yüklendi ({pdfTotalPages} sayfa)
             </p>
-            <Button onClick={handleUploadAndMap}>
+            <p className="text-xs text-gray-500">
+              Doküman haritası oluşturmak için taramayı başlatın.
+            </p>
+            <Button onClick={handleUploadAndMap} className="bg-gray-900 text-white hover:bg-gray-800 rounded-xl">
               Haritala
             </Button>
           </div>
@@ -200,10 +207,10 @@ export default function ControlPanel() {
         return (
           <div className="flex flex-col items-center justify-center min-h-[40vh] gap-4 text-center">
             <Progress className="h-2 w-48 animate-pulse" />
-            <p className="text-sm text-muted-foreground">
+            <p className="text-sm font-medium text-gray-900">
               Sayfalar yükleniyor ve haritalanıyor...
             </p>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs text-gray-500">
               Bu işlem birkaç dakika sürebilir.
             </p>
           </div>
@@ -251,7 +258,7 @@ export default function ControlPanel() {
       <ScrollArea className="flex-1 min-h-0 p-4">
         {/* Error */}
         {error && (
-          <div className="mb-4 text-sm text-destructive bg-destructive/10 rounded-md px-3 py-2">
+          <div className="mb-4 text-sm text-gray-700 bg-gray-100 rounded-xl px-4 py-3 border border-gray-200">
             {error}
           </div>
         )}

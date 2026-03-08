@@ -145,9 +145,21 @@ function validateAndNormalize(data: Record<string, unknown>, expectedLayer: stri
   if (data.overallStatus) result.overallStatus = data.overallStatus as string;
   if (data.items) result.items = data.items as LayerResult['items'];
 
-  // ANK items (can be in "items" key)
-  if (expectedLayer === 'ANK' && Array.isArray(data.items)) {
-    result.ankItems = data.items as LayerResult['ankItems'];
+  // ANK items (can be in "items" or "findings" key)
+  if (expectedLayer === 'ANK') {
+    if (Array.isArray(data.items) && data.items.length > 0) {
+      result.ankItems = data.items as LayerResult['ankItems'];
+    } else if (Array.isArray(data.findings) && data.findings.length > 0) {
+      // AI model sometimes returns ANK data in findings array
+      result.ankItems = (data.findings as Record<string, unknown>[]).map(f => ({
+        questionNo: (f.questionNo as string) ?? (f.id as string) ?? '',
+        location: (f.location as string) ?? '',
+        quote: (f.quote as string) ?? '',
+        risk: (f.risk as string) ?? (f.issue as string) ?? '',
+        alternative: (f.alternative as string) ?? (f.suggestion as string) ?? null,
+        severity: ((f.severity as string)?.toUpperCase() ?? 'ORTA') as 'YÜKSEK' | 'ORTA' | 'DÜŞÜK',
+      }));
+    }
   }
 
   // SOLVE extras

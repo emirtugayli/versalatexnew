@@ -2,11 +2,12 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { motion } from "framer-motion";
+import { Settings2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Separator } from "@/components/ui/separator";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import {
   Select,
   SelectContent,
@@ -25,7 +26,11 @@ import {
 } from "@/lib/editor/config/curriculum";
 import type { PdfType } from "@/lib/editor/types";
 
-export default function G0SetupForm() {
+interface G0SetupFormProps {
+  projectId?: string;
+}
+
+export default function G0SetupForm({ projectId }: G0SetupFormProps) {
   const router = useRouter();
 
   // --- State ---
@@ -109,6 +114,7 @@ export default function G0SetupForm() {
         reportMode,
         dimension,
         aiModel,
+        projectId,
       };
 
       const res = await fetch("/api/editor/sessions", {
@@ -133,12 +139,18 @@ export default function G0SetupForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    <motion.form
+      onSubmit={handleSubmit}
+      className="space-y-6"
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4, ease: "easeOut" }}
+    >
       {/* Kademe */}
       <div className="space-y-2">
         <Label className="text-sm font-medium">Eğitim Kademesi</Label>
         <Select value={level} onValueChange={handleLevelChange}>
-          <SelectTrigger>
+          <SelectTrigger className="rounded-xl">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -155,7 +167,7 @@ export default function G0SetupForm() {
       <div className="space-y-2">
         <Label className="text-sm font-medium">Sınıf</Label>
         <Select value={grade} onValueChange={handleGradeChange}>
-          <SelectTrigger>
+          <SelectTrigger className="rounded-xl">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -172,7 +184,7 @@ export default function G0SetupForm() {
       <div className="space-y-2">
         <Label className="text-sm font-medium">Branş</Label>
         <Select value={subject} onValueChange={handleSubjectChange}>
-          <SelectTrigger>
+          <SelectTrigger className="rounded-xl">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -187,35 +199,35 @@ export default function G0SetupForm() {
 
       <Separator />
 
-      {/* PDF Türü */}
+      {/* PDF Türü — Card-style buttons */}
       <div className="space-y-3">
         <Label className="text-sm font-medium">PDF Türü</Label>
-        <RadioGroup
-          value={pdfType}
-          onValueChange={handlePdfTypeChange}
-          className="space-y-2"
-        >
+        <div className="space-y-2">
           {PDF_TYPES.map((pt) => (
-            <div key={pt.id} className="flex items-start gap-3">
-              <RadioGroupItem value={pt.id} id={`pdf-${pt.id}`} />
-              <div>
-                <Label htmlFor={`pdf-${pt.id}`} className="cursor-pointer">
-                  {pt.label}
-                </Label>
-                <p className="text-xs text-muted-foreground">
-                  {pt.description}
-                </p>
-              </div>
-            </div>
+            <button
+              key={pt.id}
+              type="button"
+              onClick={() => handlePdfTypeChange(pt.id)}
+              className={`w-full text-left px-4 py-3 rounded-xl border text-sm transition-all duration-200 cursor-pointer ${
+                pdfType === pt.id
+                  ? "border-gray-900 bg-gray-50 shadow-sm"
+                  : "border-gray-200 hover:border-gray-300 hover:bg-gray-50/50"
+              }`}
+            >
+              <span className={`font-medium ${pdfType === pt.id ? "text-gray-900" : "text-gray-600"}`}>
+                {pt.label}
+              </span>
+              <p className="text-xs text-gray-500 mt-0.5">{pt.description}</p>
+            </button>
           ))}
-        </RadioGroup>
+        </div>
       </div>
 
       {/* Test Modu */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between p-3 rounded-xl border border-gray-200">
         <div>
           <Label className="text-sm font-medium">Test Modu</Label>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-xs text-gray-500">
             {autoTestMode
               ? "Otomatik aktif (Deneme Sınavı veya Genel Deneme)"
               : "Cevap anahtarı doğrulama protokolü"}
@@ -237,7 +249,7 @@ export default function G0SetupForm() {
           value={String(reportMode)}
           onValueChange={(v) => setReportMode(Number(v))}
         >
-          <SelectTrigger>
+          <SelectTrigger className="rounded-xl">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -257,7 +269,7 @@ export default function G0SetupForm() {
       <div className="space-y-2">
         <Label className="text-sm font-medium">Ebat</Label>
         <Select value={dimension} onValueChange={setDimension}>
-          <SelectTrigger>
+          <SelectTrigger className="rounded-xl">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -272,79 +284,95 @@ export default function G0SetupForm() {
 
       <Separator />
 
-      {/* AI Model */}
+      {/* AI Model — Card-style buttons */}
       <div className="space-y-3">
-        <Label className="text-sm font-medium">Yapay Zeka Modeli</Label>
-        <RadioGroup
-          value={aiModel}
-          onValueChange={(v) => setAiModel(v as 'gemini' | 'gpt' | 'hybrid')}
-          className="space-y-2"
-        >
-          <div className="flex items-start gap-3">
-            <RadioGroupItem value="gemini" id="ai-gemini" />
-            <div>
-              <Label htmlFor="ai-gemini" className="cursor-pointer">
-                Gemini 3 Flash
-              </Label>
-              <p className="text-xs text-muted-foreground">
-                Google Gemini modeli (varsayilan)
-              </p>
-            </div>
-          </div>
-          <div className="flex items-start gap-3">
-            <RadioGroupItem
-              value="gpt"
-              id="ai-gpt"
-              disabled={aiConfig !== null && !aiConfig.gptAvailable}
-            />
-            <div>
-              <Label htmlFor="ai-gpt" className="cursor-pointer">
-                GPT-4.1
-              </Label>
-              <p className="text-xs text-muted-foreground">
-                OpenAI modeli — tum katmanlar
-              </p>
-              {aiConfig && !aiConfig.gptAvailable && (
-                <p className="text-xs text-amber-600 dark:text-amber-400 mt-1">
-                  OPENAI_API_KEY tanimli degil
-                </p>
-              )}
-            </div>
-          </div>
-          <div className="flex items-start gap-3">
-            <RadioGroupItem
-              value="hybrid"
-              id="ai-hybrid"
-              disabled={aiConfig !== null && !aiConfig.gptAvailable}
-            />
-            <div>
-              <Label htmlFor="ai-hybrid" className="cursor-pointer">
-                Hibrit
-              </Label>
-              <p className="text-xs text-muted-foreground">
-                K2/K4/K5: GPT-4.1, digerleri: Gemini
-              </p>
-              {aiConfig && !aiConfig.gptAvailable && (
-                <p className="text-xs text-amber-600 dark:text-amber-400 mt-1">
-                  OPENAI_API_KEY tanimli degil
-                </p>
-              )}
-            </div>
-          </div>
-        </RadioGroup>
+        <Label className="text-sm font-medium flex items-center gap-2">
+          <Settings2 className="h-4 w-4 text-gray-500" />
+          Yapay Zeka Modeli
+        </Label>
+        <div className="space-y-2">
+          <button
+            type="button"
+            onClick={() => setAiModel('gemini')}
+            className={`w-full text-left px-4 py-3 rounded-xl border text-sm transition-all duration-200 cursor-pointer ${
+              aiModel === 'gemini'
+                ? "border-gray-900 bg-gray-50 shadow-sm"
+                : "border-gray-200 hover:border-gray-300 hover:bg-gray-50/50"
+            }`}
+          >
+            <span className={`font-medium ${aiModel === 'gemini' ? "text-gray-900" : "text-gray-600"}`}>
+              Gemini 3 Flash
+            </span>
+            <p className="text-xs text-gray-500 mt-0.5">Google Gemini modeli (varsayılan)</p>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              if (aiConfig && aiConfig.gptAvailable) setAiModel('gpt');
+            }}
+            disabled={aiConfig !== null && !aiConfig.gptAvailable}
+            className={`w-full text-left px-4 py-3 rounded-xl border text-sm transition-all duration-200 ${
+              aiConfig !== null && !aiConfig.gptAvailable
+                ? "opacity-50 cursor-not-allowed"
+                : "cursor-pointer"
+            } ${
+              aiModel === 'gpt'
+                ? "border-gray-900 bg-gray-50 shadow-sm"
+                : "border-gray-200 hover:border-gray-300 hover:bg-gray-50/50"
+            }`}
+          >
+            <span className={`font-medium ${aiModel === 'gpt' ? "text-gray-900" : "text-gray-600"}`}>
+              GPT-4.1
+            </span>
+            <p className="text-xs text-gray-500 mt-0.5">OpenAI modeli — tüm katmanlar</p>
+            {aiConfig && !aiConfig.gptAvailable && (
+              <p className="text-xs text-gray-400 mt-1">OPENAI_API_KEY tanımlı değil</p>
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              if (aiConfig && aiConfig.gptAvailable) setAiModel('hybrid');
+            }}
+            disabled={aiConfig !== null && !aiConfig.gptAvailable}
+            className={`w-full text-left px-4 py-3 rounded-xl border text-sm transition-all duration-200 ${
+              aiConfig !== null && !aiConfig.gptAvailable
+                ? "opacity-50 cursor-not-allowed"
+                : "cursor-pointer"
+            } ${
+              aiModel === 'hybrid'
+                ? "border-gray-900 bg-gray-50 shadow-sm"
+                : "border-gray-200 hover:border-gray-300 hover:bg-gray-50/50"
+            }`}
+          >
+            <span className={`font-medium ${aiModel === 'hybrid' ? "text-gray-900" : "text-gray-600"}`}>
+              Hibrit
+            </span>
+            <p className="text-xs text-gray-500 mt-0.5">K2/K4/K5: GPT-4.1, diğerleri: Gemini</p>
+            {aiConfig && !aiConfig.gptAvailable && (
+              <p className="text-xs text-gray-400 mt-1">OPENAI_API_KEY tanımlı değil</p>
+            )}
+          </button>
+        </div>
       </div>
 
       {/* Error */}
       {error && (
-        <p className="text-sm text-destructive bg-destructive/10 rounded-md px-3 py-2">
+        <p className="text-sm text-gray-700 bg-gray-100 rounded-xl px-4 py-3 border border-gray-200">
           {error}
         </p>
       )}
 
       {/* Submit */}
-      <Button type="submit" className="w-full" disabled={submitting}>
+      <Button
+        type="submit"
+        className="w-full bg-gray-900 text-white hover:bg-gray-800 rounded-xl"
+        disabled={submitting}
+      >
         {submitting ? "Oluşturuluyor..." : "Oturumu Başlat"}
       </Button>
-    </form>
+    </motion.form>
   );
 }

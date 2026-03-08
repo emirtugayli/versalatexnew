@@ -68,7 +68,7 @@ async function callWithRetry(
         model: GPT_MODEL,
         messages,
         response_format: { type: 'json_object' },
-        max_tokens: 8192,
+        max_tokens: 12288,
         temperature: 0.1,
       });
 

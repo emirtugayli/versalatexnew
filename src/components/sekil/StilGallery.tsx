@@ -3,9 +3,8 @@
 import { useState } from "react";
 import { STYLES } from "@/lib/sekil/config/styles";
 import type { StyleCategory } from "@/lib/sekil/types";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 
 interface StilGalleryProps {
@@ -20,17 +19,6 @@ const CATEGORY_LABELS: Record<"ALL" | StyleCategory, string> = {
   CHARACTER: "Karakter",
   SCENE: "Sahne",
   ARTISTIC: "Sanatsal",
-};
-
-const CATEGORY_COLORS: Record<StyleCategory, string> = {
-  TECHNICAL: "bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-400",
-  ILLUSTRATION:
-    "bg-purple-100 text-purple-800 dark:bg-purple-950 dark:text-purple-400",
-  CHARACTER:
-    "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-400",
-  SCENE:
-    "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-400",
-  ARTISTIC: "bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-400",
 };
 
 export default function StilGallery({
@@ -65,38 +53,32 @@ export default function StilGallery({
 
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
         {filtered.map((style) => (
-          <Card
+          <button
             key={style.id}
+            type="button"
             className={cn(
-              "cursor-pointer transition-all hover:shadow-md py-3 gap-2",
+              "text-left p-3 rounded-xl border transition-all space-y-1.5",
               selectedStyleId === style.id
-                ? "ring-2 ring-primary shadow-md"
-                : "hover:ring-1 hover:ring-muted-foreground/30"
+                ? "border-gray-900 bg-gray-50 ring-1 ring-gray-900"
+                : "border-gray-200 hover:border-gray-300 hover:shadow-sm"
             )}
             onClick={() => onSelect(style.id)}
           >
-            <CardHeader className="pb-0 px-3 gap-1">
-              <div className="flex items-start justify-between gap-1">
-                <CardTitle className="text-xs leading-snug">
-                  {style.label}
-                </CardTitle>
-              </div>
-              <Badge
-                variant="secondary"
-                className={cn(
-                  "text-[10px] px-1.5 py-0 w-fit",
-                  CATEGORY_COLORS[style.category]
-                )}
-              >
-                {CATEGORY_LABELS[style.category]}
-              </Badge>
-            </CardHeader>
-            <CardContent className="px-3 pt-0">
-              <p className="text-[11px] text-muted-foreground line-clamp-3">
-                {style.description_tr}
-              </p>
-            </CardContent>
-          </Card>
+            <div className="flex items-start justify-between gap-1">
+              <span className="text-xs font-medium text-gray-900 leading-snug">
+                {style.label}
+              </span>
+            </div>
+            <Badge
+              variant="secondary"
+              className="text-[10px] px-1.5 py-0"
+            >
+              {CATEGORY_LABELS[style.category]}
+            </Badge>
+            <p className="text-[11px] text-gray-500 line-clamp-3">
+              {style.description_tr}
+            </p>
+          </button>
         ))}
       </div>
     </div>

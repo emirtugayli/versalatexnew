@@ -272,42 +272,54 @@ export default function ActionBar({ sessionId }: ActionBarProps) {
       : !!inputImageBase64);
 
   return (
-    <div className="border-t px-4 py-3 flex items-center gap-3">
+    <div className="border-t bg-gray-50/50 px-4 py-3 flex items-center gap-3">
       {/* Primary actions */}
       {flowState === "READY" && (
-        <Button onClick={handleAnalyze} disabled={!canAnalyze || loading}>
+        <Button
+          onClick={handleAnalyze}
+          disabled={!canAnalyze || loading}
+          className="bg-gray-900 text-white hover:bg-gray-800 rounded-xl"
+        >
           Analiz Et
         </Button>
       )}
 
       {flowState === "ANALYZING" && (
-        <Button disabled>
+        <Button disabled className="rounded-xl">
           <Loader2 className="mr-2 h-4 w-4 animate-spin" />
           Analiz Ediliyor...
         </Button>
       )}
 
       {flowState === "ANALYSIS_DONE" && (
-        <Button onClick={handleCompose} disabled={loading}>
+        <Button
+          onClick={handleCompose}
+          disabled={loading}
+          className="bg-gray-900 text-white hover:bg-gray-800 rounded-xl"
+        >
           Kompozisyon Oluştur
         </Button>
       )}
 
       {flowState === "COMPOSING" && (
-        <Button disabled>
+        <Button disabled className="rounded-xl">
           <Loader2 className="mr-2 h-4 w-4 animate-spin" />
           Oluşturuluyor...
         </Button>
       )}
 
       {flowState === "CVP_READY" && (
-        <Button onClick={handleRender} disabled={loading}>
+        <Button
+          onClick={handleRender}
+          disabled={loading}
+          className="bg-gray-900 text-white hover:bg-gray-800 rounded-xl"
+        >
           Görsel Üret
         </Button>
       )}
 
       {flowState === "RENDERING" && (
-        <Button disabled>
+        <Button disabled className="rounded-xl">
           <Loader2 className="mr-2 h-4 w-4 animate-spin" />
           Üretiliyor...
         </Button>
@@ -315,16 +327,21 @@ export default function ActionBar({ sessionId }: ActionBarProps) {
 
       {flowState === "RENDERED" && (
         <>
-          <Button onClick={handleEvaluate} disabled={loading}>
+          <Button
+            onClick={handleEvaluate}
+            disabled={loading}
+            className="bg-gray-900 text-white hover:bg-gray-800 rounded-xl"
+          >
             Değerlendir
           </Button>
-          <Button variant="outline" onClick={handleGroa} disabled={loading}>
+          <Button variant="outline" onClick={handleGroa} disabled={loading} className="rounded-xl">
             GROA
           </Button>
           <Button
-            variant="secondary"
+            variant="outline"
             onClick={handleNewRender}
             disabled={loading}
+            className="rounded-xl"
           >
             Yeni Üretim
           </Button>
@@ -332,7 +349,7 @@ export default function ActionBar({ sessionId }: ActionBarProps) {
       )}
 
       {flowState === "EVALUATING" && (
-        <Button disabled>
+        <Button disabled className="rounded-xl">
           <Loader2 className="mr-2 h-4 w-4 animate-spin" />
           Değerlendiriliyor...
         </Button>
@@ -340,13 +357,18 @@ export default function ActionBar({ sessionId }: ActionBarProps) {
 
       {flowState === "EVALUATED" && (
         <>
-          <Button onClick={handleGroa} disabled={loading}>
+          <Button
+            onClick={handleGroa}
+            disabled={loading}
+            className="bg-gray-900 text-white hover:bg-gray-800 rounded-xl"
+          >
             GROA
           </Button>
           <Button
-            variant="secondary"
+            variant="outline"
             onClick={handleNewRender}
             disabled={loading}
+            className="rounded-xl"
           >
             Yeni Üretim
           </Button>
@@ -354,7 +376,7 @@ export default function ActionBar({ sessionId }: ActionBarProps) {
       )}
 
       {flowState === "GROA_RUNNING" && (
-        <Button disabled>
+        <Button disabled className="rounded-xl">
           <Loader2 className="mr-2 h-4 w-4 animate-spin" />
           GROA Çalışıyor...
         </Button>
@@ -362,16 +384,17 @@ export default function ActionBar({ sessionId }: ActionBarProps) {
 
       {flowState === "GROA_DONE" && (
         <Button
-          variant="secondary"
+          variant="outline"
           onClick={handleNewRender}
           disabled={loading}
+          className="rounded-xl"
         >
           Yeni Üretim
         </Button>
       )}
 
       {/* Token counter */}
-      <div className="ml-auto flex items-center gap-2 text-xs text-muted-foreground">
+      <div className="ml-auto flex items-center gap-2 text-xs text-gray-500 font-mono">
         <span>Giriş: {totalInputTokens.toLocaleString("tr-TR")}</span>
         <span>Çıkış: {totalOutputTokens.toLocaleString("tr-TR")}</span>
       </div>

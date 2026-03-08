@@ -8,7 +8,7 @@ export async function POST(request: Request) {
     const body = await request.json();
 
     // Validation
-    const { level, grade, subject, subjectLabel, pdfType, pdfTypeLabel, reportMode, dimension, aiModel } = body;
+    const { level, grade, subject, subjectLabel, pdfType, pdfTypeLabel, reportMode, dimension, aiModel, projectId } = body;
 
     if (!level || !grade || !subject || !pdfType) {
       return NextResponse.json(
@@ -35,7 +35,7 @@ export async function POST(request: Request) {
       aiModel: ['gemini', 'gpt', 'hybrid'].includes(aiModel) ? aiModel : 'gemini',
     };
 
-    const session = await createSession(config);
+    const session = await createSession(config, projectId);
 
     return NextResponse.json(session, { status: 201 });
   } catch (error) {
