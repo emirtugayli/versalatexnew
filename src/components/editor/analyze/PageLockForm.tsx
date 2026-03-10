@@ -79,7 +79,7 @@ export default function PageLockForm() {
                 value={String(entry.pdfPage - 1)}
               >
                 PDF Sayfa {entry.pdfPage} (Kitap: {entry.bookPage}) —{" "}
-                {entry.questions.length > 0
+                {Array.isArray(entry.questions) && entry.questions.length > 0
                   ? `Soru ${entry.questions.join(", ")}`
                   : "Soru yok"}
               </SelectItem>

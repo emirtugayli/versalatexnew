@@ -162,6 +162,21 @@ function validateAndNormalize(data: Record<string, unknown>, expectedLayer: stri
     }
   }
 
+  // K1 editorial extras — fallback defaults
+  if (expectedLayer === 'K1' && result.findings) {
+    result.findings = result.findings.map((f) => ({
+      ...f,
+      editorReference: f.editorReference || f.location || undefined,
+      errorGrouping: f.errorGrouping || 'TEKIL',
+      repeatCount: f.repeatCount || 1,
+    }));
+  }
+
+  // Soru İyileştirme extras
+  if (expectedLayer === 'SORU_IYILESTIRME') {
+    result.soruIyilestirmeItems = (data.items as LayerResult['soruIyilestirmeItems']) || [];
+  }
+
   // SOLVE extras
   if (Array.isArray(data.solutions)) {
     result.solutions = data.solutions as LayerResult['solutions'];
@@ -209,6 +224,13 @@ function normalizeFinding(raw: unknown): Finding {
     expectedAnswer: f.expectedAnswer as string | undefined,
     givenAnswer: f.givenAnswer as string | undefined,
     trace: f.trace as string | undefined,
+    // K1 editorial extras
+    editorReference: f.editorReference as string | undefined,
+    decisionLabel: f.decisionLabel as Finding['decisionLabel'],
+    correctionType: f.correctionType as Finding['correctionType'],
+    responsibleUnit: f.responsibleUnit as Finding['responsibleUnit'],
+    errorGrouping: f.errorGrouping as Finding['errorGrouping'],
+    repeatCount: f.repeatCount as number | undefined,
   };
 }
 

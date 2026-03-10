@@ -50,6 +50,7 @@ export interface EditorStore {
   // Post-analiz
   groaResult: LayerResult | null;
   ankResult: LayerResult | null;
+  soruIyilestirmeResult: LayerResult | null;
   hitlResult: LayerResult | null;
   solveResult: LayerResult | null;
   comparisonResult: LayerResult | null;
@@ -83,6 +84,7 @@ export interface EditorStore {
   setCurrentRunningLayer: (layer: string | null) => void;
   setGroaResult: (result: LayerResult) => void;
   setAnkResult: (result: LayerResult) => void;
+  setSoruIyilestirmeResult: (result: LayerResult) => void;
   setHitlResult: (result: LayerResult) => void;
   setSolveResult: (result: LayerResult) => void;
   setComparisonResult: (result: LayerResult) => void;
@@ -112,6 +114,7 @@ const initialState = {
   currentRunningLayer: null as string | null,
   groaResult: null as LayerResult | null,
   ankResult: null as LayerResult | null,
+  soruIyilestirmeResult: null as LayerResult | null,
   hitlResult: null as LayerResult | null,
   solveResult: null as LayerResult | null,
   comparisonResult: null as LayerResult | null,
@@ -168,6 +171,8 @@ export const useEditorStore = create<EditorStore>((set) => ({
 
   setAnkResult: (result) => set({ ankResult: result }),
 
+  setSoruIyilestirmeResult: (result) => set({ soruIyilestirmeResult: result }),
+
   setHitlResult: (result) => set({ hitlResult: result }),
 
   setSolveResult: (result) => set({ solveResult: result }),
@@ -194,6 +199,7 @@ export const useEditorStore = create<EditorStore>((set) => ({
       currentRunningLayer: null,
       groaResult: null,
       ankResult: null,
+      soruIyilestirmeResult: null,
       hitlResult: null,
       solveResult: null,
       comparisonResult: null,

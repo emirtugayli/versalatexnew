@@ -9,6 +9,7 @@ import FindingCard from "./FindingCard";
 import SeverityBadge from "./SeverityBadge";
 import SolveViewer from "./SolveViewer";
 import ComparisonViewer from "./ComparisonViewer";
+import SoruIyilestirmeViewer from "./SoruIyilestirmeViewer";
 import type { LayerResult } from "@/lib/editor/types";
 
 export default function PostAnalysisButtons() {
@@ -18,11 +19,13 @@ export default function PostAnalysisButtons() {
     analysisResults,
     groaResult,
     ankResult,
+    soruIyilestirmeResult,
     hitlResult,
     solveResult,
     comparisonResult,
     setGroaResult,
     setAnkResult,
+    setSoruIyilestirmeResult,
     setHitlResult,
     setSolveResult,
     setComparisonResult,
@@ -34,6 +37,7 @@ export default function PostAnalysisButtons() {
 
   const [groaLoading, setGroaLoading] = useState(false);
   const [ankLoading, setAnkLoading] = useState(false);
+  const [soruIyilestirmeLoading, setSoruIyilestirmeLoading] = useState(false);
   const [hitlLoading, setHitlLoading] = useState(false);
   const [solveLoading, setSolveLoading] = useState(false);
   const [comparisonLoading, setComparisonLoading] = useState(false);
@@ -120,6 +124,17 @@ export default function PostAnalysisButtons() {
           disabled={ankLoading}
         >
           {ankLoading ? "Çalışıyor..." : "ANK"}
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          className="rounded-xl"
+          onClick={() =>
+            callPostLayer("soru-iyilestirme", setSoruIyilestirmeLoading, setSoruIyilestirmeResult)
+          }
+          disabled={soruIyilestirmeLoading || !analysisResults['K4'] || !analysisResults['K5']}
+        >
+          {soruIyilestirmeLoading ? "İyileştiriliyor..." : "Soru İyileştirme"}
         </Button>
         <Button
           variant="outline"
@@ -261,6 +276,9 @@ export default function PostAnalysisButtons() {
           </p>
         </div>
       )}
+
+      {/* Soru İyileştirme Sonucu */}
+      {soruIyilestirmeResult && <SoruIyilestirmeViewer result={soruIyilestirmeResult} />}
 
       {/* HITL Sonucu */}
       {hitlResult && hitlResult.items && (

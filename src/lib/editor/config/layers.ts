@@ -4,7 +4,7 @@ export const ANALYSIS_LAYERS: AnalysisLayerName[] = ['K1', 'K2', 'K3', 'K4', 'K5
 
 export const POST_ANALYSIS_LAYERS = ['GROA', 'ANK', 'HITL'] as const;
 
-export const ALL_BUFFER_KEYS: BufferLayerKey[] = ['k1', 'k2', 'k3', 'k4', 'k5', 'groa', 'ank', 'hitl', 'solve', 'comparison'];
+export const ALL_BUFFER_KEYS: BufferLayerKey[] = ['k1', 'k2', 'k3', 'k4', 'k5', 'groa', 'ank', 'hitl', 'solve', 'comparison', 'soru_iyilestirme'];
 
 export const LAYER_MODULE_MAP: Record<string, string> = {
   'DOC_MAP': '10_DOC_MAP',
@@ -18,6 +18,7 @@ export const LAYER_MODULE_MAP: Record<string, string> = {
   'HITL': '07_HITL',
   'SOLVE': '11_SOLVE',
   'COMPARISON': '12_COMPARISON',
+  'SORU_IYILESTIRME': '13_SORU_IYILESTIRME',
   'DUMP': '09_DUMP',
 };
 
@@ -42,15 +43,16 @@ export function getLayerContextDependencies(layer: string): BufferLayerKey[] {
     case 'K5': return ['k4'];          // kazanım doğrulama için K4 summary
     case 'SOLVE': return ['k4'];           // çözüm yazımı için K4 summary
     case 'COMPARISON': return ['k4', 'k5']; // kıyas için K4 spreadsheet + K5 summary
+    case 'SORU_IYILESTIRME': return ['k1', 'k2', 'k4', 'k5']; // soru iyileştirme için K1+K2+K4+K5
     case 'HITL': return ['k1', 'k2', 'k3', 'k4', 'k5']; // tüm özetler
-    case 'DUMP': return ['k1', 'k2', 'k3', 'k4', 'k5', 'groa', 'ank', 'hitl']; // tüm buffer'lar
+    case 'DUMP': return ['k1', 'k2', 'k3', 'k4', 'k5', 'groa', 'ank', 'hitl', 'soru_iyilestirme']; // tüm buffer'lar
     default: return [];
   }
 }
 
 /** Katman sırasında verilen layer'ın indeksini döndürür */
 export function getLayerIndex(layer: string): number {
-  const order = ['K1', 'K2', 'K3', 'K4', 'K5', 'GROA', 'ANK', 'HITL', 'SOLVE', 'COMPARISON', 'DUMP'];
+  const order = ['K1', 'K2', 'K3', 'K4', 'K5', 'GROA', 'ANK', 'SORU_IYILESTIRME', 'HITL', 'SOLVE', 'COMPARISON', 'DUMP'];
   return order.indexOf(layer);
 }
 
@@ -63,5 +65,6 @@ export const DUMP_SECTION_ORDER: { key: string; bufferKey: BufferLayerKey }[] = 
   { key: 'E_K5', bufferKey: 'k5' },
   { key: 'F_GROA', bufferKey: 'groa' },
   { key: 'G_ANK', bufferKey: 'ank' },
-  { key: 'H_HITL', bufferKey: 'hitl' },
+  { key: 'H_SORU_IYILESTIRME', bufferKey: 'soru_iyilestirme' },
+  { key: 'I_HITL', bufferKey: 'hitl' },
 ];

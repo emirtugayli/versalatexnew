@@ -215,7 +215,8 @@ export async function lockPage(
       const docMap: PageMapEntry[] = JSON.parse(session.docMapData);
       const entry = docMap.find(e => e.pdfPage === pageIndex + 1);
       if (entry) {
-        fingerprint = `PDF_SAYFA=${entry.pdfPage} | KITAP_SAYFA=${entry.bookPage} | SORULAR=${entry.questions.join(',')} | ILK_SORU='${entry.firstQuestionPreview?.slice(0, 30) ?? ''}'`;
+        const q = Array.isArray(entry.questions) ? entry.questions : [];
+        fingerprint = `PDF_SAYFA=${entry.pdfPage} | KITAP_SAYFA=${entry.bookPage} | SORULAR=${q.join(',')} | ILK_SORU='${entry.firstQuestionPreview?.slice(0, 30) ?? ''}'`;
       }
     } catch { /* ignore */ }
   }

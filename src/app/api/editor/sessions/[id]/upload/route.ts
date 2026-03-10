@@ -64,6 +64,16 @@ export async function POST(
       );
     }
 
+    // Helper: questions alanını her zaman number[] olarak normalleştir
+    function normalizeQuestions(raw: unknown): number[] {
+      if (Array.isArray(raw)) return raw.map(Number).filter(n => !isNaN(n));
+      if (typeof raw === 'string') {
+        return raw.split(/[,\s]+/).map(Number).filter(n => !isNaN(n));
+      }
+      if (typeof raw === 'number') return [raw];
+      return [];
+    }
+
     // Helper: sonucu pageMap'e yaz, başarılıysa true döner
     function applyResult(
       page: UploadRequest['pages'][number],
@@ -78,12 +88,14 @@ export async function POST(
         try {
           const rawData = JSON.parse(result.text);
           if (rawData.pageMap && Array.isArray(rawData.pageMap)) {
-            pageMap[page.pageIndex] = rawData.pageMap[0] ?? makeFallback(page.pageIndex);
+            const entry = rawData.pageMap[0] ?? makeFallback(page.pageIndex);
+            entry.questions = normalizeQuestions(entry.questions);
+            pageMap[page.pageIndex] = entry;
           } else {
             pageMap[page.pageIndex] = {
               pdfPage: page.pageIndex + 1,
               bookPage: rawData.bookPage || 'TANIMSIZ',
-              questions: rawData.questions || [],
+              questions: normalizeQuestions(rawData.questions),
               firstQuestionPreview: rawData.firstQuestionPreview || 'OKUNAMADI',
               pageType: rawData.pageType || 'DİĞER',
             };

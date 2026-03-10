@@ -5,11 +5,75 @@
 // --- Layer Names ---
 
 export type AnalysisLayerName = 'K1' | 'K2' | 'K3' | 'K4' | 'K5';
-export type PostAnalysisLayerName = 'GROA' | 'ANK' | 'HITL';
+export type PostAnalysisLayerName = 'GROA' | 'ANK' | 'SORU_IYILESTIRME' | 'HITL';
 export type SpecialLayerName = 'DOC_MAP' | 'DUMP';
 export type LayerName = AnalysisLayerName | PostAnalysisLayerName | SpecialLayerName;
 
-export type BufferLayerKey = 'k1' | 'k2' | 'k3' | 'k4' | 'k5' | 'groa' | 'ank' | 'hitl' | 'solve' | 'comparison';
+export type BufferLayerKey = 'k1' | 'k2' | 'k3' | 'k4' | 'k5' | 'groa' | 'ank' | 'hitl' | 'solve' | 'comparison' | 'soru_iyilestirme';
+
+// --- K1 Editöryal Güçlendirme Tipleri ---
+
+export type K1DecisionLabel =
+  | 'KESIN_HATA'
+  | 'STIL_IHLALI'
+  | 'EDITORYAL_TERCIH_UYARISI'
+  | 'OKUNAMADI_D5'
+  | 'YAYINCI_KARARI_ALANI';
+
+export type K1CorrectionType =
+  | 'METIN'
+  | 'STIL'
+  | 'DIZGI'
+  | 'SEMBOL'
+  | 'GRAFIK'
+  | 'HITL'
+  | 'BRANS_EDITORU';
+
+export type K1ResponsibleUnit =
+  | 'EDITOR'
+  | 'DIZGICI'
+  | 'GRAFIK'
+  | 'HITL'
+  | 'BRANS_EDITORU'
+  | 'BELIRSIZ_D5';
+
+export type K1ErrorGrouping = 'TEKIL' | 'TEKRARLI' | 'SISTEMSEL';
+
+// --- Soru İyileştirme Tipleri ---
+
+export type SoruIyilestirmeLabel =
+  | 'IYILESTIRME_GEREKMIYOR'
+  | 'EKSIK_BILGI'
+  | 'EKSIK_SABIT'
+  | 'EKSIK_KOSUL'
+  | 'MUGLAKLIK_RISKI'
+  | 'TEKILLIK_RISKI'
+  | 'GEREKSIZ_VERI'
+  | 'KAZANIM_OLCME_ZAYIF'
+  | 'SINAV_DUZEYI_UYUMSUZ'
+  | 'ZORLUK_DENGESI_NOTU'
+  | 'OGRETMEN_KURULU_KARARI_GEREKIR'
+  | 'DERLENEMEDI';
+
+export interface SoruIyilestirmeItem {
+  questionNo: number;
+  inspectionTitle: string;
+  currentStatus: string;
+  minimalImprovement: string;
+  rationale: string;
+  label: SoruIyilestirmeLabel;
+  finalDecision: 'ÖĞRETMEN / KURUL';
+}
+
+export interface SoruIyilestirmeResult {
+  layer: 'SORU_IYILESTIRME';
+  items: SoruIyilestirmeItem[];
+  summary: {
+    total: number;
+    noImprovementNeeded: number;
+    criticalCount: number;
+  };
+}
 
 export type SessionStatus = 'ACTIVE' | 'COMPLETED' | 'ARCHIVED';
 export type ProgressLayer = 'SETUP' | 'DOC_MAP' | 'PAGE_LOCK' | AnalysisLayerName | PostAnalysisLayerName | 'DUMP' | 'COMPLETE';
@@ -139,6 +203,13 @@ export interface Finding {
   issue: string;
   suggestion: string;
   evidence?: string;
+  // K1 editorial extras
+  editorReference?: string;
+  decisionLabel?: K1DecisionLabel;
+  correctionType?: K1CorrectionType;
+  responsibleUnit?: K1ResponsibleUnit;
+  errorGrouping?: K1ErrorGrouping;
+  repeatCount?: number;
   // K2 extras
   visualTag?: string;
   bloomLevel?: string;
@@ -213,6 +284,8 @@ export interface LayerResult {
   solutions?: SolveSolution[];
   // COMPARISON extras
   comparisonData?: ComparisonResult;
+  // Soru İyileştirme extras
+  soruIyilestirmeItems?: SoruIyilestirmeItem[];
   // Error info
   error?: string;
   raw?: string;
@@ -279,7 +352,8 @@ export interface DumpResult {
     E_K5: LayerResult | string;
     F_GROA: LayerResult | string;
     G_ANK: LayerResult | string;
-    H_HITL: LayerResult | string;
+    H_SORU_IYILESTIRME: LayerResult | string;
+    I_HITL: LayerResult | string;
   };
   overallAssessment: string;
   csv: string;

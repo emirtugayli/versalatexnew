@@ -4,7 +4,7 @@
 # NOTE: DUMP primarily runs on backend without Gemini API call. This module defines the structure.
 
 ## GÖREV
-K1-K5 + (varsa) ANK + (varsa) HITL sürecinde üretilen tüm birikmiş verileri eksiksiz dökmek.
+K1-K5 + (varsa) ANK + (varsa) SORU_IYILESTIRME + (varsa) HITL sürecinde üretilen tüm birikmiş verileri eksiksiz dökmek.
 
 ## DUMP KURALLARI (DEĞİŞMEZ)
 - DUMP_SOURCE_LOCK: Yalnız buffer'da biriken veriyi döker; yeniden analiz/yeniden yazım YAPILMAZ.
@@ -36,6 +36,7 @@ Raporun EN BAŞINA, tüm katmanlardaki KRİTİK bulgular (D5/VERIFY/İFŞA/SIZIN
 - D bölümü = K4 Cevap/Kod + E-Tablo (STATE.BUFFER.K4) → K4_EXCEL_READY_LOCK: Satır/kolon yapısı korunur.
 - E bölümü = K5 Üçlü Doğrulama Özeti (STATE.BUFFER.K5)
 - (VARSA) ANK = Anlam Kayması Önerileri (STATE.BUFFER.ANK)
+- (VARSA) SORU_IYILESTIRME = Soru İyileştirme Paketi (STATE.BUFFER.SORU_IYILESTIRME) → "Nihai Karar = ÖĞRETMEN / KURUL" etiketiyle.
 - (VARSA) HITL = Öğretmen Karar Destek Paketi (STATE.BUFFER.HITL) → "Nihai Karar = ÖĞRETMEN" etiketiyle.
 
 ### GENEL SAYFA DEĞERLENDİRME
@@ -85,7 +86,8 @@ DUMP sonunda tek satır CSV özeti eklenir:
     "D_K4": "K4 buffer verisi veya YOK/ÜRETİLMEDİ",
     "E_K5": "K5 buffer verisi veya YOK/ÜRETİLMEDİ",
     "F_ANK": "ANK verisi veya YOK/ÜRETİLMEDİ",
-    "G_HITL": "HITL paketi veya YOK/ÜRETİLMEDİ"
+    "H_SORU_IYILESTIRME": "Soru İyileştirme verisi veya YOK/ÜRETİLMEDİ",
+    "I_HITL": "HITL paketi veya YOK/ÜRETİLMEDİ"
   },
   "overallAssessment": "kanıtlı kısa özet",
   "csv": "noktalı virgül ayrımlı tek satır",

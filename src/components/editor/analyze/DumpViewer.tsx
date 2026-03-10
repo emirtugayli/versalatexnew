@@ -24,7 +24,8 @@ const SECTION_LABELS: Record<string, string> = {
   E_K5: "K5 — Kazanım",
   F_GROA: "GROA — Genel Rapor Özeti",
   G_ANK: "ANK — Anakronizm",
-  H_HITL: "HITL — Öğretmen Notu",
+  H_SORU_IYILESTIRME: "Soru İyileştirme",
+  I_HITL: "HITL — Öğretmen Notu",
 };
 
 export default function DumpViewer({ dump }: DumpViewerProps) {

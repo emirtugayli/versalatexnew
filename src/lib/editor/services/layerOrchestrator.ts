@@ -6,6 +6,7 @@ import * as sm from './sessionManager';
 import type {
   AnalysisLayerName,
   LayerResult,
+  Finding,
   FullAnalysisResult,
   DumpResult,
   CriticalFinding,
@@ -98,12 +99,24 @@ export async function runSelectedLayers(
   };
 }
 
+// --- K1 Multi-Pass Config ---
+
+const K1_PASSES = [
+  { subFocus: 'K1_IMLA', label: 'K1 Pass 1/2 (İmla)' },
+  { subFocus: 'K1_DIZGI', label: 'K1 Pass 2/2 (Dizgi+Sembol)' },
+] as const;
+
 // --- Core Layer Runner ---
 
 async function runLayer(
   sessionId: string,
   layer: string
 ): Promise<{ result: LayerResult; inputTokens: number; outputTokens: number }> {
+  // K1 multi-pass routing
+  if (layer === 'K1') {
+    return runK1MultiPass(sessionId);
+  }
+
   // 1. Progress: RUNNING
   await sm.updateProgress(sessionId, layer, 'RUNNING');
 
@@ -175,6 +188,208 @@ async function runLayer(
 
     return { result: errorResult, inputTokens: 0, outputTokens: 0 };
   }
+}
+
+// --- K1 Multi-Pass ---
+
+async function runK1MultiPass(
+  sessionId: string
+): Promise<{ result: LayerResult; inputTokens: number; outputTokens: number }> {
+  const layer = 'K1';
+  await sm.updateProgress(sessionId, layer, 'RUNNING');
+
+  try {
+    const session = await sm.getSession(sessionId);
+    if (!session) throw new Error('Session bulunamadı');
+
+    const buffers = await sm.getAllBuffers(sessionId);
+
+    // Page image — bir kez al, her iki geçişte paylaş
+    const pageImage = session.currentPageIndex != null
+      ? await sm.getPageImage(sessionId, session.currentPageIndex)
+      : null;
+    const imageInput = pageImage
+      ? { base64: pageImage.imageData, mimeType: pageImage.mimeType }
+      : undefined;
+
+    const aiModel = (session.aiModel || 'gemini') as AIModelChoice;
+
+    const passResults: LayerResult[] = [];
+    let totalInputTokens = 0;
+    let totalOutputTokens = 0;
+
+    for (const pass of K1_PASSES) {
+      await sm.updateProgress(sessionId, layer, pass.label);
+
+      const { systemPrompt, userMessage } = await assemblePrompt(
+        session, layer, buffers, pass.subFocus
+      );
+
+      const aiResult = await callEditorAI(
+        aiModel, layer, systemPrompt, userMessage, imageInput
+      );
+
+      const parsed = parseEditorResponse(aiResult.text, layer);
+
+      if (aiResult.finishReason === 'MAX_TOKENS') {
+        console.warn(
+          `[Editor] ${pass.label}: Yanıt MAX_TOKENS ile kesildi (outputTokens: ${aiResult.outputTokens})`
+        );
+      }
+      if (parsed.status === 'ERROR') {
+        console.error(`[Editor] ${pass.label}: Parse başarısız — ${parsed.error}`);
+      }
+
+      passResults.push(parsed);
+      totalInputTokens += aiResult.inputTokens;
+      totalOutputTokens += aiResult.outputTokens;
+    }
+
+    const merged = mergeK1Results(passResults);
+
+    const bufferKey = layerToBufferKey(layer);
+    await sm.saveBuffer(sessionId, bufferKey, merged);
+    await sm.updateProgress(sessionId, layer, 'COMPLETED');
+
+    return {
+      result: merged,
+      inputTokens: totalInputTokens,
+      outputTokens: totalOutputTokens,
+    };
+  } catch (error) {
+    const errorMessage = error instanceof Error ? error.message : String(error);
+
+    const errorResult: LayerResult = {
+      status: 'ERROR',
+      layer,
+      findings: [],
+      summary: { critical: 0, total: 0 },
+      error: errorMessage,
+    };
+
+    const bufferKey = layerToBufferKey(layer);
+    await sm.saveBuffer(sessionId, bufferKey, errorResult);
+    await sm.updateProgress(sessionId, layer, 'COMPLETED');
+
+    return { result: errorResult, inputTokens: 0, outputTokens: 0 };
+  }
+}
+
+function mergeK1Results(passResults: LayerResult[]): LayerResult {
+  const allFindings: Finding[] = [];
+  const errors: string[] = [];
+
+  for (const result of passResults) {
+    if (result.status === 'ERROR' && result.findings.length === 0) {
+      errors.push(result.error || 'Bilinmeyen hata');
+      continue;
+    }
+    allFindings.push(...result.findings);
+  }
+
+  const deduped = deduplicateFindings(allFindings);
+
+  const renumbered = deduped.map((finding, index) => ({
+    ...finding,
+    id: `K1-${String(index + 1).padStart(3, '0')}`,
+  }));
+
+  const critical = renumbered.filter(f => f.severity === 'KRİTİK').length;
+  const total = renumbered.length;
+
+  const typeCounts = new Map<string, number>();
+  for (const f of renumbered) {
+    typeCounts.set(f.type, (typeCounts.get(f.type) || 0) + 1);
+  }
+  let mostFrequent: string | undefined;
+  let maxCount = 0;
+  for (const [type, count] of typeCounts) {
+    if (count > maxCount) {
+      maxCount = count;
+      mostFrequent = type;
+    }
+  }
+
+  const status: LayerResult['status'] = errors.length === passResults.length ? 'ERROR' : 'OK';
+
+  const merged: LayerResult = {
+    status,
+    layer: 'K1',
+    findings: renumbered,
+    summary: { critical, total, mostFrequent },
+  };
+
+  if (errors.length > 0 && errors.length < passResults.length) {
+    merged.error = `Kısmi sonuç: ${errors.length} geçiş başarısız (${errors.join('; ')})`;
+  } else if (errors.length === passResults.length) {
+    merged.error = errors.join('; ');
+  }
+
+  return merged;
+}
+
+function deduplicateFindings(findings: Finding[]): Finding[] {
+  const result: Finding[] = [];
+
+  for (const candidate of findings) {
+    const dupeIndex = result.findIndex(existing =>
+      areDuplicateFindings(existing, candidate)
+    );
+
+    if (dupeIndex === -1) {
+      result.push(candidate);
+    } else {
+      const existing = result[dupeIndex];
+      if (getFindingDetailScore(candidate) > getFindingDetailScore(existing)) {
+        result[dupeIndex] = candidate;
+      }
+    }
+  }
+
+  return result;
+}
+
+function areDuplicateFindings(a: Finding, b: Finding): boolean {
+  if (!a.quote || !b.quote) return false;
+  if (a.quote === b.quote) return true;
+
+  const normA = a.quote.trim().toLowerCase().replace(/\s+/g, ' ');
+  const normB = b.quote.trim().toLowerCase().replace(/\s+/g, ' ');
+  if (normA === normB) return true;
+
+  return diceCoefficient(normA, normB) >= 0.85;
+}
+
+function diceCoefficient(a: string, b: string): number {
+  if (a === b) return 1.0;
+  if (a.length < 2 || b.length < 2) return 0.0;
+
+  const bigramsA = new Set<string>();
+  for (let i = 0; i < a.length - 1; i++) {
+    bigramsA.add(a.slice(i, i + 2));
+  }
+
+  const bigramsB = new Set<string>();
+  for (let i = 0; i < b.length - 1; i++) {
+    bigramsB.add(b.slice(i, i + 2));
+  }
+
+  let intersection = 0;
+  for (const bg of bigramsA) {
+    if (bigramsB.has(bg)) intersection++;
+  }
+
+  return (2 * intersection) / (bigramsA.size + bigramsB.size);
+}
+
+function getFindingDetailScore(f: Finding): number {
+  let score = 0;
+  if (f.issue) score += f.issue.length;
+  if (f.suggestion) score += f.suggestion.length;
+  if (f.evidence) score += f.evidence.length;
+  if (f.quote) score += f.quote.length;
+  if (f.location) score += 10;
+  return score;
 }
 
 // --- DUMP (backend-only, Gemini API çağrısı yok) ---

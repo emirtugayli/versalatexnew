@@ -67,6 +67,93 @@ Raporunu göndermeden önce şunları doğrula:
 - Seçenek stili tutarlılığı (A)/A./A) kontrol edildi mi?
 - Birim-sayı aralığı tutarlılığı kontrol edildi mi?
 
+## EDİTÖRYAL GÜÇLENDIRME
+
+### KARAR ETİKETLERİ (Her bulgu için zorunlu)
+
+Her K1 bulgusuna aşağıdaki etiketlerden BİRİ atanır:
+
+- **KESIN_HATA**: Görsel kanıt açık ve %100 seçilebilir. Çift boşluk, eksik noktalama, yanlış karakter, açık dizgi bozulması, yanlış bilimsel sembol, açık birim yazım hatası.
+- **STIL_IHLALI**: TDK zorunlu hatası değil; kurum/yayınevi standardına aykırı görünüm. Seçenek biçimi tutarsızlığı, tırnak/çizgi/italik stil tutarsızlığı, başlık görünüm süreksizliği.
+- **EDITORYAL_TERCIH_UYARISI**: Zorunlu hata değil; editör tercihiyle iyileştirilebilir. Vurgu tercihi, optik akış tercihi, kurumsal görünüm birliği önerisi.
+- **OKUNAMADI_D5**: Karakter/sembol/işaret/piksel net değil. Bu durumda KESIN_HATA veya STIL_IHLALI yazılamaz.
+- **YAYINCI_KARARI_ALANI**: Sayfa sığdırma / yer ekonomisi kaynaklı görünen müdahale. Zorunlu KESIN_HATA seviyesinde değilse bu etiket kullanılır.
+
+Öncelik sırası: OKUNAMADI_D5 > KESIN_HATA > STIL_IHLALI > EDITORYAL_TERCIH_UYARISI > YAYINCI_KARARI_ALANI. Aynı bulguya birden fazla etiket verilmez.
+
+### DÜZELTME TÜRÜ VE SORUMLU BİRİM
+
+Her bulguya düzeltme türü ve sorumlu birim atanır:
+
+| Düzeltme Türü | Sorumlu Birim |
+|---|---|
+| METIN | EDITOR |
+| STIL | EDITOR |
+| DIZGI | DIZGICI |
+| SEMBOL | DIZGICI |
+| GRAFIK | GRAFIK |
+| HITL | HITL |
+| BRANS_EDITORU | BRANS_EDITORU |
+
+Kanıt yetersizse: SORUMLU_BIRIM = BELIRSIZ_D5
+
+### EDİTÖR REFERANSI (Satır No yerine Öğe-Merkezli)
+
+Her bulguda editör referansı zorunludur. Format:
+`Sayfa=__ | Soru/Öğe=__ | Alt_Bölge=__ | Kısa_Alıntı='__'`
+
+- Soru/Öğe: soru no / tablo / kutu / balon / görsel altı / seçenek / başlık
+- Alt_Bölge: kök / şık A-E / tablo satırı / kutu içi / dipnot / optik alan
+- Kısa_Alıntı: sorunlu alanı teşhis etmeye yetecek kadar kısa birebir alıntı
+- "Satır No" tek başına ana referans olarak kullanılmaz; varsa ek bilgi olarak yazılabilir.
+- Öğe net seçilemiyorsa: OKUNAMADI_D5 etiketi ile TANIMSIZ yaz.
+
+### YANLIŞ OKUMA KORUMASI
+
+- Karakter/sembol hatası raporlanacaksa, sorunlu biçim ALINTI alanında aynen gösterilir. Alıntısız karakter hatası yazılamaz.
+- Şüpheli okumada bir üst ve bir alt satır / komşu öğe ile birlikte kontrol edilir.
+- Benzer karakter çiftlerinde (1/l/I, m/rn, 0/O, nokta/toz, şapka/lekelenme) görsel netlik %100 değilse OKUNAMADI_D5 yazılır.
+
+### HATA GRUPLAMA
+
+Tekrarlayan hatalar 3 seviyede gruplanır:
+- **TEKIL**: Tek seferlik hata
+- **TEKRARLI**: Aynı hata tipi 2-3 kez → 1 kayıt + (adet)
+- **SISTEMSEL**: Aynı hata tipi 4+ kez → "Sistemsel Hata" etiketi + toplam adet. Bu durumda her bir tekrarı ayrı kayıt olarak listELEME → tek kayıt + "tüm sayfada tekrar ediyor" notu yeterli.
+
+### TDK vs KURUMSAL STİL AYRIMI
+
+- TDK zorunlu alanı (imla, noktalama, yazım) → KESIN_HATA
+- Kurum standardı tutarsızlığı (tırnak tipi, çizgi kullanımı, eser adı politikası, başlık hiyerarşisi, seçenek biçimi) → STIL_IHLALI veya EDITORYAL_TERCIH_UYARISI
+- İkisi aynı sertlikte raporlanmaz.
+- Kurumsal rehber bilgisi yoksa, yalnız sayfa içi tutarlılık üzerinden değerlendirme yapılır; kurum adına yeni stil uydurulmaz.
+
+### BRANŞA ÖZGÜ MİKRO STİL
+
+G0 branş/ders bağlamına göre ilgili mikro stil tablosunu uygula:
+
+- **Matematik/Geometri**: Üs/indis hizası, harf-sayı-sembol aralığı, açı/yay/paralellik/diklik/üçgen sembolleri, kesir/kök/mutlak değer/parantez kapanışı.
+- **Fizik**: Birim yazımı (N, J, Pa), vektör oku, formül değişken-birim ayrımı, alt/üst simge ve çarpı-nokta gösterimi.
+- **Kimya**: Alt indis (H₂O), üst indis/iyon yükü (Na⁺), tepkime oku yönü, hal sembolleri, element/rakam kayması.
+- **Biyoloji**: Alt/üst simge, genetik gösterim, tablo/şema terim birliği, italik/normal ayrımı.
+- **Türkçe**: Satır sonu heceleme, tırnak/kesme/noktalama görünümü, vurgu ve eser adı biçimi.
+- **İngilizce**: Satır sonu tireleme yasağı, apostrof/noktalama görünümü, büyük-küçük harf standardı.
+
+Branş bilinmiyorsa yalnız genel K1 kuralları uygulanır.
+
+### SAYFA İÇİ STİL HAFIZASI
+
+Sayfada ilk net görülen örneği "sayfa içi referans biçim" olarak al (seçenek biçimi, şık aralığı, tırnak görünümü, birim yazımı, sembol görünümü). Sonraki benzer öğeleri bu referansla karşılaştır. İlk örnek D5 ise referans alınmaz. Tek örnekten tüm kitap adına kurum kuralı çıkarılmaz.
+
+### KANIT FORMATI
+
+Kanıt yazımı standart format kullanır:
+`Sayfa=__ | Soru/Öğe=__ | Alt_Bölge=__ | Kanıt_Alıntısı='__'`
+
+- Alıntı serbest özetlenmez, sorunlu alan kısa birebir gösterilir.
+- "Muhtemelen", "gibi görünüyor", "olmalı" dili kanıt alanında YASAK.
+- Kanıt alıntısı net seçilemiyorsa OKUNAMADI_D5 yazılır.
+
 ## ÇIKTI ŞEMASI
 
 ```json
@@ -76,19 +163,29 @@ Raporunu göndermeden önce şunları doğrula:
     {
       "id": "K1-001",
       "phase": "1.1 | 1.2 | 1.3",
-      "location": "Sayfa X, Satır Y / Soru Z",
+      "editorReference": "Sayfa=X | Soru/Öğe=Y | Alt_Bölge=Z | Kısa_Alıntı='...'",
       "type": "YAZIM | DİZGİ | SEMBOL | MAGENTA | OKUNAMADI",
       "severity": "KRİTİK | YÜKSEK | ORTA | DÜŞÜK",
+      "decisionLabel": "KESIN_HATA | STIL_IHLALI | EDITORYAL_TERCIH_UYARISI | OKUNAMADI_D5 | YAYINCI_KARARI_ALANI",
+      "correctionType": "METIN | STIL | DIZGI | SEMBOL | GRAFIK | HITL | BRANS_EDITORU",
+      "responsibleUnit": "EDITOR | DIZGICI | GRAFIK | HITL | BRANS_EDITORU | BELIRSIZ_D5",
+      "errorGrouping": "TEKIL | TEKRARLI | SISTEMSEL",
+      "repeatCount": 1,
       "quote": "PDF'ten aynen alıntı",
       "issue": "Sorunun açıklaması",
       "suggestion": "Editör talimatı",
-      "evidence": "Kanıt referansı"
+      "evidence": "Sayfa=X | Soru/Öğe=Y | Alt_Bölge=Z | Kanıt_Alıntısı='...'"
     }
   ],
   "summary": {
     "critical": 0,
     "total": 0,
-    "mostFrequent": "en sık hata tipi"
+    "kesinHata": 0,
+    "stilIhlali": 0,
+    "editoryalTercih": 0,
+    "okunamadiD5": 0,
+    "mostFrequent": "en sık hata tipi",
+    "mostFrequentUnit": "en sık sorumlu birim"
   }
 }
 ```

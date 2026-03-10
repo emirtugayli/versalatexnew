@@ -24,7 +24,8 @@ async function loadModule(moduleName: string): Promise<string> {
 export async function assemblePrompt(
   session: EditorSessionState,
   layer: string,
-  buffers?: Record<string, string>
+  buffers?: Record<string, string>,
+  subFocus?: string
 ): Promise<AssembledPrompt> {
   // 1. Base identity (her zaman)
   const base = await loadModule('00_BASE_IDENTITY');
@@ -39,7 +40,7 @@ export async function assemblePrompt(
   const context = buildContext(session, layer, buffers);
 
   // 4. Katmana özel yönlendirme
-  const directive = getLayerDirective(layer);
+  const directive = getLayerDirective(layer, subFocus);
 
   const systemPrompt = `${base}\n\n${moduleContent}`;
   const userMessage = `## OTURUM BAĞLAMI\n\`\`\`json\n${JSON.stringify(context, null, 2)}\n\`\`\`\n\n${directive}`;
@@ -47,8 +48,57 @@ export async function assemblePrompt(
   return { systemPrompt, userMessage };
 }
 
+/** K1 alt-odak direktifleri */
+function getK1SubDirective(subFocus: string): string {
+  switch (subFocus) {
+    case 'K1_IMLA':
+      return `Bu sayfayı K1 katmanında analiz et — SADECE FAZ-1.1 (TDK İmla Kontrolü).
+
+Talimatlar:
+1. Sayfadaki TÜM metin bloklarını sol üstten sağ alta doğru tara: başlık → soru kökleri → seçenekler → tablo/kutu/balon → altlık → sayfa no.
+2. SADECE imla/yazım/TDK kuralları kapsamındaki hataları tespit et:
+   - Yazım hataları (ayrı-bitişik, ek yazımı)
+   - Şapka (^) eksiklikleri (hâlâ, kâr, rüzgâr vb.)
+   - Eser adı italik kontrolü
+   - OCR karışmaları (gerçek basım hatası olanlar)
+   - Olumsuz ifade vurgu eksiklikleri
+3. Dizgi standartları (boşluk, heceleme, numara, seçenek stili) ve sembol/magenta kontrollerini YAPMA — bunlar ayrı geçişte incelenecek.
+4. Her hata için quote, issue, suggestion ve evidence alanlarını eksiksiz doldur.
+5. Soru kökleri, seçenekler, tablo/kutu/balon içleri, başlık/altlık alanlarının hiçbirini atlama.
+6. Tarama tamamlandığında ÖZ-DOĞRULAMA filtresi uygula.`;
+
+    case 'K1_DIZGI':
+      return `Bu sayfayı K1 katmanında analiz et — SADECE FAZ-1.2 (Dizgi Standartları) ve FAZ-1.3 (Sembol/Magenta).
+
+Talimatlar:
+1. Sayfadaki TÜM metin bloklarını sol üstten sağ alta doğru tara: başlık → soru kökleri → seçenekler → tablo/kutu/balon → altlık → sayfa no/optik kod.
+2. FAZ-1.2 kontrolleri:
+   - Heceleme hataları, tek harf sarkmaları
+   - Çift boşluk, noktalama öncesi/sonrası hatalı boşluk
+   - Birim aralığı tutarlılığı (10 kg, 20 cm, 180°C)
+   - Optik kod/cevap kutusu hiza ve font tutarlılığı
+   - Soru numarası sırası (atlama/mükerrer)
+   - Seçenek stili tutarlılığı (A)/A./A)
+3. FAZ-1.3 kontrolleri:
+   - Magenta kod blokları (format, renk, okunurluk)
+   - Matematik/geometri sembolleri
+   - Kimya formülleri ve tepkime okları
+   - Fizik birim ve vektör işaretleri
+4. İmla/TDK yazım hatalarını RAPORLAMA — bunlar ayrı geçişte incelendi.
+5. Her hata için quote, issue, suggestion ve evidence alanlarını eksiksiz doldur.
+6. Tarama tamamlandığında ÖZ-DOĞRULAMA filtresi uygula.`;
+
+    default:
+      return getLayerDirective('K1');
+  }
+}
+
 /** Katmana özel detaylı analiz yönlendirmesi */
-function getLayerDirective(layer: string): string {
+function getLayerDirective(layer: string, subFocus?: string): string {
+  if (layer === 'K1' && subFocus) {
+    return getK1SubDirective(subFocus);
+  }
+
   switch (layer) {
     case 'K1':
       return `Bu sayfayı K1 (TDK/Dizgi/Sembol) katmanında analiz et.
@@ -169,6 +219,21 @@ function buildContext(
       } catch { /* skip */ }
     }
     base.targetExam = deriveTargetExam(session);
+  }
+
+  // SORU_IYILESTIRME → K1 + K2 + K4 + K5 summary'leri
+  if (layer === 'SORU_IYILESTIRME') {
+    if (buffers['k1']) base.k1Summary = safeParseSummary(buffers['k1']);
+    if (buffers['k2']) base.k2Summary = safeParseSummary(buffers['k2']);
+    if (buffers['k4']) {
+      const k4Summary = safeParseSummary(buffers['k4']);
+      if (k4Summary) base.k4Summary = k4Summary;
+      try {
+        const k4Parsed = JSON.parse(buffers['k4']);
+        if (k4Parsed.spreadsheet) base.k4Spreadsheet = k4Parsed.spreadsheet;
+      } catch { /* skip */ }
+    }
+    if (buffers['k5']) base.k5Summary = safeParseSummary(buffers['k5']);
   }
 
   // HITL → all summaries

@@ -23,7 +23,8 @@ const SECTION_LABELS: Record<string, string> = {
   E_K5: 'K5 — Kazanım',
   F_GROA: 'GROA — Genel Rapor Özeti',
   G_ANK: 'ANK — Anlam Kayması',
-  H_HITL: 'HITL — Öğretmen Notu',
+  H_SORU_IYILESTIRME: 'Soru İyileştirme',
+  I_HITL: 'HITL — Öğretmen Notu',
 };
 
 const SEVERITY_COLORS: Record<string, string> = {
@@ -201,8 +202,30 @@ export async function generateWordReport(
       layerSections.push(buildAnkTable(section.ankItems));
     }
 
-    // HITL items (H_HITL section)
-    if (key === 'H_HITL' && section.items && section.items.length > 0) {
+    // Soru İyileştirme items (H_SORU_IYILESTIRME section)
+    if (key === 'H_SORU_IYILESTIRME' && section.soruIyilestirmeItems && section.soruIyilestirmeItems.length > 0) {
+      for (const item of section.soruIyilestirmeItems) {
+        layerSections.push(
+          new Paragraph({
+            spacing: { before: 60, after: 60 },
+            children: [
+              new TextRun({ text: `Soru ${item.questionNo}`, bold: true, size: 20 }),
+              new TextRun({ text: ` [${item.label}] `, size: 18, color: '666666' }),
+              new TextRun({ text: item.currentStatus, size: 20 }),
+            ],
+          }),
+          new Paragraph({
+            spacing: { before: 20, after: 40 },
+            children: [
+              new TextRun({ text: `Öneri: ${item.minimalImprovement}`, size: 18, italics: true, color: '444444' }),
+            ],
+          }),
+        );
+      }
+    }
+
+    // HITL items (I_HITL section)
+    if (key === 'I_HITL' && section.items && section.items.length > 0) {
       for (const item of section.items) {
         layerSections.push(
           new Paragraph({

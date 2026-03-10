@@ -13,7 +13,7 @@ export default function DocMapTable() {
 
   const questionPages = docMap.filter((p) => p.pageType === "SORU");
   const totalQuestions = questionPages.reduce(
-    (sum, p) => sum + p.questions.length,
+    (sum, p) => sum + (Array.isArray(p.questions) ? p.questions.length : 0),
     0
   );
 
@@ -79,7 +79,7 @@ export default function DocMapTable() {
                   </Badge>
                 </td>
                 <td className="px-3 py-2 font-mono text-xs">
-                  {entry.questions.length > 0
+                  {Array.isArray(entry.questions) && entry.questions.length > 0
                     ? entry.questions.join(", ")
                     : "—"}
                 </td>
