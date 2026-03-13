@@ -10,6 +10,8 @@ import {
 import { assemblePrompt } from "@/lib/sekil/prompts/assembler";
 import { callSekilTextGemini } from "@/lib/sekil/services/geminiTextClient";
 import { parseGroaResponse } from "@/lib/sekil/services/responseParser";
+import { checkSekilSessionAccess } from "@/lib/auth-helpers";
+import { trackTokenUsage } from "@/lib/token-tracker";
 import type { SekilImageInput } from "@/lib/sekil/types";
 
 export const maxDuration = 120;
@@ -21,6 +23,11 @@ export async function POST(
   const { id } = await params;
 
   try {
+    const access = await checkSekilSessionAccess(id);
+    if (!access.authorized) {
+      return NextResponse.json({ error: "Erişim yetkiniz yok" }, { status: access.userId ? 403 : 401 });
+    }
+
     const session = await getSession(id);
     if (!session) {
       return NextResponse.json({ error: "Session bulunamadı." }, { status: 404 });
@@ -85,6 +92,16 @@ export async function POST(
     // Kaydet
     await saveBuffer(id, 'groa', groaResult);
     await completePhase(id, 'GROA');
+
+    void trackTokenUsage({
+      userId: access.userId!,
+      module: "SEKIL",
+      operation: "groa",
+      model: "gemini-3-flash-preview",
+      inputTokens: geminiResult.inputTokens,
+      outputTokens: geminiResult.outputTokens,
+      sessionId: id,
+    });
 
     return NextResponse.json({
       groaResult,

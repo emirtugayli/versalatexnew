@@ -3,6 +3,8 @@ import * as sm from "@/lib/editor/services/sessionManager";
 import { assembleDocMapPrompt } from "@/lib/editor/prompts/assembler";
 import { callEditorAI } from "@/lib/editor/services/aiClientRouter";
 import { parseEditorResponse } from "@/lib/editor/services/responseParser";
+import { checkEditorSessionAccess } from "@/lib/auth-helpers";
+import { trackTokenUsage } from "@/lib/token-tracker";
 import type { UploadRequest, PageMapEntry, AIModelChoice } from "@/lib/editor/types";
 
 export const maxDuration = 600;
@@ -14,6 +16,11 @@ export async function POST(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
+
+  const access = await checkEditorSessionAccess(id);
+  if (!access.authorized) {
+    return NextResponse.json({ error: "Erişim yetkiniz yok" }, { status: access.userId ? 403 : 401 });
+  }
 
   try {
     const session = await sm.getSession(id);
@@ -184,6 +191,18 @@ export async function POST(
 
     // 5. Update layer
     await sm.updateProgress(id, 'DOC_MAP', 'COMPLETED');
+
+    if (totalInputTokens > 0) {
+      void trackTokenUsage({
+        userId: access.userId!,
+        module: "EDITOR",
+        operation: "upload",
+        model: "gemini-2.5-flash",
+        inputTokens: totalInputTokens,
+        outputTokens: totalOutputTokens,
+        sessionId: id,
+      });
+    }
 
     return NextResponse.json({
       totalPages,

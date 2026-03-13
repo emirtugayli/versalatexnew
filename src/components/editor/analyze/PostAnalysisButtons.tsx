@@ -43,6 +43,8 @@ export default function PostAnalysisButtons() {
   const [comparisonLoading, setComparisonLoading] = useState(false);
   const [dumpLoading, setDumpLoading] = useState(false);
 
+  const hasAnyResult = Object.keys(analysisResults).length > 0;
+
   async function callPostLayer(
     endpoint: string,
     setLoading: (v: boolean) => void,
@@ -110,7 +112,7 @@ export default function PostAnalysisButtons() {
           onClick={() =>
             callPostLayer("groa", setGroaLoading, setGroaResult)
           }
-          disabled={groaLoading}
+          disabled={groaLoading || !hasAnyResult}
         >
           {groaLoading ? "Çalışıyor..." : "GROA"}
         </Button>
@@ -121,7 +123,7 @@ export default function PostAnalysisButtons() {
           onClick={() =>
             callPostLayer("ank", setAnkLoading, setAnkResult)
           }
-          disabled={ankLoading}
+          disabled={ankLoading || !hasAnyResult}
         >
           {ankLoading ? "Çalışıyor..." : "ANK"}
         </Button>
@@ -143,7 +145,7 @@ export default function PostAnalysisButtons() {
           onClick={() =>
             callPostLayer("hitl", setHitlLoading, setHitlResult)
           }
-          disabled={hitlLoading}
+          disabled={hitlLoading || !hasAnyResult}
         >
           {hitlLoading ? "Çalışıyor..." : "HITL"}
         </Button>
@@ -175,7 +177,7 @@ export default function PostAnalysisButtons() {
           size="sm"
           className="bg-gray-900 text-white hover:bg-gray-800 rounded-xl"
           onClick={handleDump}
-          disabled={dumpLoading}
+          disabled={dumpLoading || !hasAnyResult}
         >
           {dumpLoading ? "Oluşturuluyor..." : "Rapor İndir"}
         </Button>

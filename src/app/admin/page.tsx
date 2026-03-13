@@ -3,12 +3,12 @@ import { prisma } from "@/lib/db";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Users, UserCheck, Building2 } from "lucide-react";
+import { Users, UserCheck, Building2, FileText, PenTool, Image, Coins } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminDashboardPage() {
-  const [totalUsers, activeUsers, recentLogins] = await Promise.all([
+  const [totalUsers, activeUsers, recentLogins, projectCount, editorSessionCount, sekilSessionCount, tokenTotals] = await Promise.all([
     prisma.user.count(),
     prisma.user.count({ where: { isActive: true } }),
     prisma.user.findMany({
@@ -23,6 +23,13 @@ export default async function AdminDashboardPage() {
         role: true,
         lastLoginAt: true,
       },
+    }),
+    prisma.project.count(),
+    prisma.editorSession.count(),
+    prisma.sekilSession.count(),
+    prisma.tokenUsage.aggregate({
+      _sum: { totalTokens: true },
+      _count: true,
     }),
   ]);
 
@@ -74,6 +81,81 @@ export default async function AdminDashboardPage() {
                 </p>
                 <p className="text-sm text-muted-foreground">Şirket</p>
               </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Module Stats */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <Card>
+          <CardContent className="pt-6">
+            <div className="flex items-center gap-3">
+              <FileText className="h-8 w-8 text-blue-600" />
+              <div>
+                <p className="text-2xl font-bold">{projectCount}</p>
+                <p className="text-sm text-muted-foreground">Yazı Projesi</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="pt-6">
+            <div className="flex items-center gap-3">
+              <PenTool className="h-8 w-8 text-purple-600" />
+              <div>
+                <p className="text-2xl font-bold">{editorSessionCount}</p>
+                <p className="text-sm text-muted-foreground">Editör Oturumu</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="pt-6">
+            <div className="flex items-center gap-3">
+              <Image className="h-8 w-8 text-orange-600" />
+              <div>
+                <p className="text-2xl font-bold">{sekilSessionCount}</p>
+                <p className="text-sm text-muted-foreground">Şekil Oturumu</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Token Usage */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <Card>
+          <CardContent className="pt-6">
+            <div className="flex items-center gap-3">
+              <Coins className="h-8 w-8 text-amber-600" />
+              <div>
+                <p className="text-2xl font-bold">
+                  {((tokenTotals._sum.totalTokens ?? 0) / 1000).toFixed(1)}K
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  Toplam Token ({tokenTotals._count} istek)
+                </p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="pt-6">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <Coins className="h-8 w-8 text-muted-foreground" />
+                <div>
+                  <p className="text-sm text-muted-foreground">
+                    Detaylı token kullanım raporu
+                  </p>
+                </div>
+              </div>
+              <Link href="/admin/token-usage">
+                <Button variant="outline" size="sm">
+                  Token Kullanımı &rarr;
+                </Button>
+              </Link>
             </div>
           </CardContent>
         </Card>

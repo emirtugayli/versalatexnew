@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
+import { checkJobAccess } from "@/lib/auth-helpers";
 
 export async function POST(request: Request) {
   try {
@@ -14,6 +15,11 @@ export async function POST(request: Request) {
         { error: "jobId ve sayfaIndex zorunludur." },
         { status: 400 }
       );
+    }
+
+    const access = await checkJobAccess(body.jobId);
+    if (!access.authorized) {
+      return NextResponse.json({ error: "Erişim yetkiniz yok" }, { status: access.userId ? 403 : 401 });
     }
 
     // Page upsert — yoksa oluştur, varsa güncelle

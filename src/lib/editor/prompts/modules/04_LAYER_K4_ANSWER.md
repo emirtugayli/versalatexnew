@@ -36,6 +36,12 @@ Sayfadaki tüm mantıksal, bilimsel ve cevap anahtarı bulgularını toplu rapor
 - BİLİMSEL DOĞRULUK: Bilimsel hata, mantık çelişkisi, veri yanlışı → "BİLİMSEL HATA".
 - ÇELDİRİCİ GEÇERLİĞİ: Seçeneklerin kapsaması, mükerrer şık hatası.
 - İPUCU AVCISI: Soru/görselde cevabı ifşa eden teknik ipuçları (dil bilgisi hatası vb.).
+- ŞEKİL VERİ YETERLİLİĞİ: Şekil/görsel çözümün aktif parçasıysa, çözüm için gereken temel veri (nokta adları, yönler, açı işaretleri, uzunluklar, eksenler, oklar, bölgeler) şekil ve metin birlikte yeterli biçimde sunulmalıdır. Metin şekle gönderme yapıyorsa ama şekil çözüme taşıyacak kadar açık değilse veya aynı çözüm için birden fazla yorum doğuyorsa → type = ADAY_NOT, suggestion = "şekle çözüm için gerekli veri/etiket eklenmeli".
+- KONU BAZLI SEMBOL KARIŞIKLIĞI: Aynı harf farklı fiziksel nicelikleri temsil edebilir. Konu ve birim bağlamına göre doğrula:
+  * v (hız, m/s) vs V (hacim, L/m³): konu hareket ise v, konu kaldırma kuvveti/termodinamik ise V beklenir. Karışma riski varsa raporla.
+  * f (frekans, Hz) vs f (odak uzaklığı, cm/m): birim bağlamı belirleyici. Hz ile uzunluk birimi aynı sembol altında karışıyorsa raporla.
+  * T (mutlak sıcaklık, K) vs t (zaman, s) vs t (Celsius): yalnız font büyüklüğüne göre değil, işlem ve birim bağlamına göre doğrula.
+  * Karışıklık varsa → type = ADAY_NOT, suggestion = "sembolü konu ve birim bağlamına göre netleştir".
 
 ## FAZ-4.2: MODAL ANALİZ (session.answerType'a göre)
 
@@ -104,7 +110,7 @@ Raporunu göndermeden önce şunları doğrula:
       "id": "K4-001",
       "phase": "4.1 | 4.2",
       "questionNo": "Soru no",
-      "type": "BİLİMSEL_HATA | CEVAP_UYUŞMAZLIĞI | MAGENTA_FORMAT | KAZANIM_UYUMSUZ | ZORLUK_UYUMSUZ | İFŞA | ÇELDİRİCİ | İPUCU | ADAY_NOT",
+      "type": "BİLİMSEL_HATA | CEVAP_UYUŞMAZLIĞI | MAGENTA_FORMAT | KAZANIM_UYUMSUZ | ZORLUK_UYUMSUZ | İFŞA | ÇELDİRİCİ | İPUCU | ADAY_NOT | TEKNIK_YAZIM_HATASI | BIRIM_SEMBOL_UYUMSUZLUGU | DEGISKEN_KARISIKLIGI",
       "severity": "KRİTİK | YÜKSEK | ORTA | DÜŞÜK",
       "magentaCode": "varsa Magenta kodu",
       "expectedAnswer": "modelin çözümü",

@@ -8,6 +8,8 @@ import {
 } from "@/lib/sekil/services/sessionManager";
 import { compileInternalPrompt, buildDefaultComposition } from "@/lib/sekil/services/renderPipeline";
 import { generateSekilImage } from "@/lib/sekil/services/geminiImageClient";
+import { checkSekilSessionAccess } from "@/lib/auth-helpers";
+import { trackTokenUsage } from "@/lib/token-tracker";
 import type { FazReadData } from "@/lib/sekil/types";
 
 export const maxDuration = 120;
@@ -19,6 +21,11 @@ export async function POST(
   const { id } = await params;
 
   try {
+    const access = await checkSekilSessionAccess(id);
+    if (!access.authorized) {
+      return NextResponse.json({ error: "Erişim yetkiniz yok" }, { status: access.userId ? 403 : 401 });
+    }
+
     const session = await getSession(id);
     if (!session) {
       return NextResponse.json({ error: "Session bulunamadı." }, { status: 404 });
@@ -74,6 +81,16 @@ export async function POST(
     );
 
     await completePhase(id, 'RENDER');
+
+    void trackTokenUsage({
+      userId: access.userId!,
+      module: "SEKIL",
+      operation: "render",
+      model: "gemini-2.5-flash-image",
+      inputTokens: imageResult.inputTokens,
+      outputTokens: imageResult.outputTokens,
+      sessionId: id,
+    });
 
     return NextResponse.json({
       imageId,

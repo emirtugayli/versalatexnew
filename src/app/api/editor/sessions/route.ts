@@ -1,9 +1,15 @@
 import { NextResponse } from "next/server";
 import { createSession } from "@/lib/editor/services/sessionManager";
 import { shouldAutoActivateTestMode } from "@/lib/editor/config/curriculum";
+import { getAuthSession } from "@/lib/auth-helpers";
 import type { EditorSessionConfig } from "@/lib/editor/types";
 
 export async function POST(request: Request) {
+  const auth = await getAuthSession();
+  if (!auth.authorized) {
+    return NextResponse.json({ error: "Yetkilendirme gerekli" }, { status: 401 });
+  }
+
   try {
     const body = await request.json();
 
@@ -35,7 +41,7 @@ export async function POST(request: Request) {
       aiModel: ['gemini', 'gpt', 'hybrid'].includes(aiModel) ? aiModel : 'gemini',
     };
 
-    const session = await createSession(config, projectId);
+    const session = await createSession(config, projectId, auth.userId!);
 
     return NextResponse.json(session, { status: 201 });
   } catch (error) {

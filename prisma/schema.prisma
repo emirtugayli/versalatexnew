@@ -22,11 +22,21 @@ model User {
   lastLoginAt DateTime?
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
+
+  // Relations
+  projects        Project[]        @relation("UserProjects")
+  editorProjects  EditorProject[]  @relation("UserEditorProjects")
+  editorSessions  EditorSession[]  @relation("UserEditorSessions")
+  sekilProjects   SekilProject[]   @relation("UserSekilProjects")
+  sekilSessions   SekilSession[]   @relation("UserSekilSessions")
+  tokenUsages     TokenUsage[]     @relation("UserTokenUsage")
 }
 
 model Project {
   id        String   @id @default(cuid())
   name      String
+  userId    String
+  user      User     @relation("UserProjects", fields: [userId], references: [id])
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   jobs      Job[]
@@ -86,6 +96,8 @@ model Page {
 model EditorProject {
   id        String   @id @default(cuid())
   name      String
+  userId    String
+  user      User     @relation("UserEditorProjects", fields: [userId], references: [id])
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   sessions  EditorSession[]
@@ -95,6 +107,8 @@ model EditorSession {
   id              String   @id @default(cuid())
   projectId       String?
   project         EditorProject? @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  userId          String
+  user            User     @relation("UserEditorSessions", fields: [userId], references: [id])
 
   // G0 Config
   level           String
@@ -185,6 +199,8 @@ model EditorPage {
 model SekilProject {
   id        String   @id @default(cuid())
   name      String
+  userId    String
+  user      User     @relation("UserSekilProjects", fields: [userId], references: [id])
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   sessions  SekilSession[]
@@ -196,6 +212,8 @@ model SekilSession {
   // Proje iliskisi
   projectId       String?
   project         SekilProject? @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  userId          String
+  user            User     @relation("UserSekilSessions", fields: [userId], references: [id])
 
   // Config
   level           String   // ANAOKULU | ILKOKUL | ORTAOKUL | LISE
@@ -269,4 +287,27 @@ model SekilImage {
   createdAt       DateTime @default(now())
 
   @@unique([sessionId, version])
+}
+
+// ============================================================
+// Token Usage Tracking
+// ============================================================
+
+model TokenUsage {
+  id            String   @id @default(cuid())
+  userId        String
+  user          User     @relation("UserTokenUsage", fields: [userId], references: [id])
+  module        String   // YAZI | EDITOR | SEKIL
+  operation     String   // process | batch-process | map | analyze | upload | solve | comparison | soru-iyilestirme | groa | compose | render | evaluate | new-render
+  model         String   // gemini-2.5-flash | gemini-3-flash-preview | gemini-2.5-flash-image | gpt-4.1
+  inputTokens   Int
+  outputTokens  Int
+  totalTokens   Int
+  sessionId     String?
+  jobId         String?
+  createdAt     DateTime @default(now())
+
+  @@index([userId])
+  @@index([createdAt])
+  @@index([module])
 }

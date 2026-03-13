@@ -1,12 +1,20 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
+import { getAuthSession } from "@/lib/auth-helpers";
 
 export async function GET() {
+  const auth = await getAuthSession();
+  if (!auth.authorized) {
+    return NextResponse.json({ error: "Yetkilendirme gerekli" }, { status: 401 });
+  }
+
   try {
     const projects = await prisma.editorProject.findMany({
+      where: auth.isAdmin ? {} : { userId: auth.userId! },
       orderBy: { createdAt: "desc" },
       include: {
         _count: { select: { sessions: true } },
+        user: { select: { id: true, name: true, email: true } },
       },
     });
     return NextResponse.json(projects);
@@ -19,6 +27,11 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const auth = await getAuthSession();
+  if (!auth.authorized) {
+    return NextResponse.json({ error: "Yetkilendirme gerekli" }, { status: 401 });
+  }
+
   try {
     const body = (await request.json()) as { name?: string };
     if (!body.name?.trim()) {
@@ -28,7 +41,7 @@ export async function POST(request: Request) {
       );
     }
     const project = await prisma.editorProject.create({
-      data: { name: body.name.trim() },
+      data: { name: body.name.trim(), userId: auth.userId! },
     });
     return NextResponse.json(project, { status: 201 });
   } catch {

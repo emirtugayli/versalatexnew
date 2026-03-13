@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { validateSetup, getDefaultSecenekSayisi } from "@/lib/validation";
+import { checkProjectAccess } from "@/lib/auth-helpers";
 
 export async function POST(request: Request) {
   try {
@@ -27,6 +28,11 @@ export async function POST(request: Request) {
         { error: "projectId zorunludur." },
         { status: 400 }
       );
+    }
+
+    const access = await checkProjectAccess(body.projectId);
+    if (!access.authorized) {
+      return NextResponse.json({ error: "Erişim yetkiniz yok" }, { status: access.userId ? 403 : 401 });
     }
 
     const validation = validateSetup({

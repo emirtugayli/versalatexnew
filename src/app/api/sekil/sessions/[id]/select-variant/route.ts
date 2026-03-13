@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSession, selectVariant, completePhase } from "@/lib/sekil/services/sessionManager";
+import { checkSekilSessionAccess } from "@/lib/auth-helpers";
 import type { CVPData } from "@/lib/sekil/types";
 
 export async function POST(
@@ -9,6 +10,11 @@ export async function POST(
   const { id } = await params;
 
   try {
+    const access = await checkSekilSessionAccess(id);
+    if (!access.authorized) {
+      return NextResponse.json({ error: "Erişim yetkiniz yok" }, { status: access.userId ? 403 : 401 });
+    }
+
     const session = await getSession(id);
     if (!session) {
       return NextResponse.json({ error: "Session bulunamadı." }, { status: 404 });

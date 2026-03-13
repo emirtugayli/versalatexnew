@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
+import { checkProjectAccess } from "@/lib/auth-helpers";
 
 export async function GET(
   _request: Request,
@@ -7,6 +8,11 @@ export async function GET(
 ) {
   const { id } = await params;
   try {
+    const access = await checkProjectAccess(id);
+    if (!access.authorized) {
+      return NextResponse.json({ error: "Erişim yetkiniz yok" }, { status: access.userId ? 403 : 401 });
+    }
+
     const project = await prisma.project.findUnique({
       where: { id },
       include: {
@@ -39,6 +45,11 @@ export async function DELETE(
 ) {
   const { id } = await params;
   try {
+    const access = await checkProjectAccess(id);
+    if (!access.authorized) {
+      return NextResponse.json({ error: "Erişim yetkiniz yok" }, { status: access.userId ? 403 : 401 });
+    }
+
     await prisma.project.delete({ where: { id } });
     return NextResponse.json({ ok: true });
   } catch {

@@ -8,6 +8,8 @@ import {
 import { assemblePrompt } from "@/lib/editor/prompts/assembler";
 import { callEditorAI } from "@/lib/editor/services/aiClientRouter";
 import { parseEditorResponse } from "@/lib/editor/services/responseParser";
+import { checkEditorSessionAccess } from "@/lib/auth-helpers";
+import { trackTokenUsage } from "@/lib/token-tracker";
 import type { AIModelChoice } from "@/lib/editor/types";
 
 export const maxDuration = 120;
@@ -17,6 +19,11 @@ export async function POST(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
+
+  const access = await checkEditorSessionAccess(id);
+  if (!access.authorized) {
+    return NextResponse.json({ error: "Erişim yetkiniz yok" }, { status: access.userId ? 403 : 401 });
+  }
 
   try {
     const session = await getSession(id);
@@ -67,6 +74,24 @@ export async function POST(
     const parsed = parseEditorResponse(geminiResult.text, 'COMPARISON');
     await saveBuffer(id, 'comparison', parsed);
     await updateProgress(id, 'COMPARISON', 'COMPLETED');
+
+    const model = session.aiModel === 'gpt'
+      ? 'gpt-4.1'
+      : session.aiModel === 'hybrid'
+        ? 'mixed'
+        : 'gemini-3-flash-preview';
+
+    if (geminiResult.inputTokens > 0) {
+      void trackTokenUsage({
+        userId: access.userId!,
+        module: "EDITOR",
+        operation: "comparison",
+        model,
+        inputTokens: geminiResult.inputTokens,
+        outputTokens: geminiResult.outputTokens,
+        sessionId: id,
+      });
+    }
 
     return NextResponse.json({
       layer: 'COMPARISON',

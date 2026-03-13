@@ -22,10 +22,12 @@ interface Project {
   name: string;
   createdAt: Date | string;
   _count: { jobs: number };
+  user?: { id: string; name: string; email: string } | null;
 }
 
 interface ProjectListProps {
   projects: Project[];
+  isAdmin?: boolean;
 }
 
 const containerVariants = {
@@ -46,7 +48,7 @@ const itemVariants = {
   },
 };
 
-export default function ProjectList({ projects }: ProjectListProps) {
+export default function ProjectList({ projects, isAdmin }: ProjectListProps) {
   const router = useRouter();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [projectName, setProjectName] = useState("");
@@ -140,6 +142,11 @@ export default function ProjectList({ projects }: ProjectListProps) {
                     <span className="text-xs text-gray-400">
                       {new Date(project.createdAt).toLocaleDateString("tr-TR")}
                     </span>
+                    {isAdmin && project.user && (
+                      <span className="text-xs text-muted-foreground">
+                        ({project.user.name || project.user.email})
+                      </span>
+                    )}
                   </div>
                   <div className="absolute bottom-5 right-5 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                     <ArrowRight className="h-4 w-4 text-gray-400 group-hover:translate-x-0.5 transition-transform" />

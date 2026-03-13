@@ -31,6 +31,7 @@ Bu sayfadaki tüm pedagojik uygunluk, görsel denetim ve sınav tekniği bulgula
 - ETİK_SOSYAL_UYGUNLUK: Metin/görselde kalıpyargı (cinsiyet rolleri vb.) veya rencide edici ifade var mı? Varsa "Etik Uygunsuzluk" raporla; kanıt referansı zorunlu.
 - FİLİGRAN/KAYNAK_METNİ: "Shutterstock" gibi filigran/kaynak metni görünüyorsa "Kaynak/Filigran Var" olarak raporla; bağlam yoksa pedagojik hata sayma.
 - GÖRSEL_METİN_TUTARLILIK: Metin verisi ile görsel verisi çelişiyor mu kontrol et. Belirsiz/flu görsel metni "OKUNAMADI"; çelişki varsayma.
+- BAGLAM_KOPRUSU: Şekil/görsel soru için işlevsel ise, soru kökü bu görsele yeterli açıklıkta bağlanmalıdır. "Şekle göre", "grafiğe göre", "şekildeki" gibi bağlayıcı ifade var mı? Şekil üzerindeki harf/nokta/eksen/etiketler metinde karşılık buluyor mu? Şekil var ama kök hangi parçaya bakılacağını söylemiyorsa veya metin referansı ile şekil etiketi eşleşmiyorsa → "BAGLAM_KOPRUSU_EKSIK" raporla.
 
 ## FAZ-2.3: SINAV TEKNİĞİ + ÇELDİRİCİ + BLOOM
 - SORU_TEKNİĞİ_GENEL: Kök (olumsuz/olumlu) ile şıkların mantıksal uyumu; seçenek sayısı kontrolü.
@@ -42,6 +43,7 @@ Bu sayfadaki tüm pedagojik uygunluk, görsel denetim ve sınav tekniği bulgula
 - BLOOM_ETİKET: Bloom seviyesi (1-Basit, 2-Orta, 3-Zor) etiketlenir; 1 satır gerekçe yazılır.
 - BLOOM_FİİL_UYUMU: Kök fiili (açıklar/analiz eder/uygular) ile ölçülen beceri uyumlu mu? Uyuşmuyorsa "Bloom Uyumsuzluğu" raporla (1 satır gerekçe).
 - DİL_VE_ÜSLUP: Düzeye uygun olmayan ağır terimler/karmaşık cümleleri "Düzey Hatası" olarak işaretle.
+- VURGU_BIRLIGI: "Değildir", "olamaz", "yalnız", "kesinlikle", "hangisi değildir" gibi yön belirleyici ifadeler aynı sayfada bir yerde bold/altı çizili, başka yerde düz bırakılamaz. Tutarsızlık varsa "VURGU_BIRLIGI_EKSIK" raporla, suggestion = "kritik vurguları sayfa genelinde eşitle".
 
 ## ÖRNEK BULGULAR (KALİTE REFERANSI)
 
@@ -101,7 +103,7 @@ Raporunu göndermeden önce şunları doğrula:
       "id": "K2-001",
       "phase": "2.1 | 2.2 | 2.3",
       "location": "Soru X / Şekil Y / Sayfa Z",
-      "type": "KAZANIM_UYUMSUZ | KAYNAK_EKSİK | GÜNCELLİK | D13_İHLAL | ETİK_UYGUNSUZ | FİLİGRAN | SORU_TEKNİĞİ | ZAYIF_ÇELDİRİCİ | İPUCU_RİSKİ | BLOOM_UYUMSUZ | DÜZEY_HATASI | GÖRSEL_METİN_ÇELİŞKİ | OKUNAMADI",
+      "type": "KAZANIM_UYUMSUZ | KAYNAK_EKSİK | GÜNCELLİK | D13_İHLAL | ETİK_UYGUNSUZ | FİLİGRAN | SORU_TEKNİĞİ | ZAYIF_ÇELDİRİCİ | İPUCU_RİSKİ | BLOOM_UYUMSUZ | DÜZEY_HATASI | GÖRSEL_METİN_ÇELİŞKİ | BAGLAM_KOPRUSU_EKSIK | VURGU_BIRLIGI_EKSIK | OKUNAMADI",
       "severity": "KRİTİK | YÜKSEK | ORTA | DÜŞÜK",
       "questionNo": "varsa soru numarası",
       "visualTag": "S1-F2-P12 formatında görsel etiketi",

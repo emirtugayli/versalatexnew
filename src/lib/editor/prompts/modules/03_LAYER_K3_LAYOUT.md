@@ -34,6 +34,9 @@ Bu sayfadaki tüm mizanpaj, ölçü, hizalama ve baskı güvenliği bulguların�
 - BASELINE_GRID: Çift sütunda satırlar aynı taban çizgisine oturuyor mu?
 - TABLO_HİZASI_MANTIK: Rakamlar sağa, metinler sola; hizalama mantığı tutarlı mı?
 
+## FAZ-3.3B: DİKEY RİTİM (Vertical Rhythm)
+- VERTICAL_RHYTHM: Aynı stil ailesine ait dikey aralıklar (madde-madde, soru-soru, paragraf-paragraf, soru kökü ile şıklar arası boşluk) sayfa içinde tutarlı olmalıdır. Belirgin daralma veya genişleme optik tercih olarak geçiştirilemez. Tutarsızlık varsa → type = VERTICAL_RHYTHM, suggestion = "satır ve madde aralıklarını referans ritme göre eşitle".
+
 ## FAZ-3.4: OPTİK DENGE & OKUNABİLİRLİK (Whitespace + Visual Path)
 - OPTİK_DENGE: Beyaz alan dağılımı dengeli mi? Sorular çok yakın/boğucu mu?
 - BEYAZ_NEHİR: Kelime boşlukları alt alta "dikey beyazlık" oluşturuyor mu?
@@ -46,6 +49,7 @@ Bu sayfadaki tüm mizanpaj, ölçü, hizalama ve baskı güvenliği bulguların�
 - DPI_BASKI: Görsel çözünürlüğü yetersiz/piksellenme/çamurlaşma var mı? D5 kapsamında "Baskı Riski" raporla.
 - GÖRSEL ORAN (SCALING): Basık/yayık görüntü var mı?
 - TEXT_SCALING_DENETİMİ: Metinlerin/fontların manuel olarak enine veya boyuna daraltılıp daraltılmadığını kontrol et; bozulma varsa raporla.
+- FIGURE_SYMBOL_SCALE: Şekil içi harfler, nokta adları, eksen etiketleri ve rakamlar ana metni bastıracak kadar büyük veya görünmeyecek kadar küçük olmamalıdır. Aynı işlevli etiketler kendi içinde orantısız olamaz. Orantısızlık varsa → type = FIGURE_SYMBOL_SCALE, suggestion = "şekil içi sembol puntolarını orantılı hale getir".
 - KALKAN: Baskı parametresi (bleed/crop/renk profili) verilmemişse hüküm verme; "Parametre Yok" notu düş.
 
 ## ÖRNEK BULGU (KALİTE REFERANSI)
@@ -88,7 +92,7 @@ Raporunu göndermeden önce şunları doğrula:
       "id": "K3-001",
       "phase": "3.1 | 3.2 | 3.3 | 3.4 | 3.5",
       "location": "Sayfa X / Öğe Y",
-      "type": "D11_MARGIN | D11_PADDING | D11_TAŞMA | D12_HİZALAMA | D12_BASELINE | OPTİK_DENGE | BEYAZ_NEHİR | VİSUAL_PATH | LINE_LENGTH | OVERPRINT | DPI_BASKI | SCALING | TEXT_SCALING | OKUNAMADI",
+      "type": "D11_MARGIN | D11_PADDING | D11_TAŞMA | D12_HİZALAMA | D12_BASELINE | OPTİK_DENGE | BEYAZ_NEHİR | VİSUAL_PATH | LINE_LENGTH | VERTICAL_RHYTHM | OVERPRINT | DPI_BASKI | SCALING | FIGURE_SYMBOL_SCALE | TEXT_SCALING | OKUNAMADI",
       "severity": "KRİTİK | YÜKSEK | ORTA | DÜŞÜK",
       "overflowType": "sayfa_dışı | güvenli_alan_dışı | kutu_dışı | kırpılma (D11 ise)",
       "measurement": "ölçüm değeri (mm)",

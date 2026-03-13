@@ -21,6 +21,9 @@ Bu sayfadaki TÜM metin ve sembolleri tarayıp dil/dizgi/sembol hatalarını top
 - OCR karışmaları ("l/1", "rn/m"): Görselde gerçekten hatalı basım varsa raporla; OCR artefaktı ise atla.
 - Olumsuz ifadelerin (değildir, yapılamaz, yoktur) altı çizili/bold olup olmadığını kontrol et. Yoksa "Vurgu Eksik" uyarısı ver.
 
+### TÜRKÇE KARAKTERLERDE EKSTRA DİKKAT
+Şüpheli harf çiftleri: c/ç, s/ş, g/ğ, i/ı/İ/I, o/ö, u/ü. Bu harflerde ayırıcı işaret (çengel, nokta, umlaut) %100 net değilse → OKUNAMADI. Bağlama göre "doğru Türkçe biçim" diye tamamlama YASAK. "geşmektedir" → "geçmektedir" gibi sessiz düzeltme YAPILMAZ; görülen karakter dizisi aynen esas alınır veya D5 uygulanır.
+
 ## FAZ-1.2: DİZGİ STANDARTLARI
 - HECELEME: Türkçe satır sonu hece bölme hataları + tek harf sarkmaları. İngilizce kelime bölünmesi YASAK → "Dizgi Hatası".
 - BOŞLUK: Çift boşluk, noktalama öncesi/sonrası hatalı boşluk.
@@ -37,6 +40,15 @@ Bu sayfadaki TÜM metin ve sembolleri tarayıp dil/dizgi/sembol hatalarını top
 - KİMYA: Tepkime okları (→, ⇌), indisler (H₂O), iyon yükleri (Na⁺) punto/kayma hatası.
 - FİZİK: Vektör işaretleri (→), birim yazımı (N, J, Pa), formül italik-bold tutarlılığı.
 - Sembol belirsiz/silikse → "OKUNAMADI", tahmin YASAK.
+
+### KAPSAYICI İŞARET KONTROLÜ (Delimiter Containment)
+Parantez (), köşeli parantez [], süslü parantez {}, mutlak değer | |, kök işareti ve uzayan ayraçlar: kapsayıcı işaret, içindeki en yüksek ve en alçak görsel öğeyi TAM kapsamalıdır. Ayraç kısa kalıyorsa, içerik dikeyde ayraç dışına taşıyorsa veya kök/ayraç ifadeyi yarım kapsıyorsa → type = DİZGİ, suggestion = "ayracı/kökü içeriğin yüksekliğine göre büyüt".
+
+### SEMBOL AİLESİ TUTARLILIĞI
+Aynı sayfada aynı nicelik veya sembol ailesi tekrar ediyorsa, ilk net örnek sayfa içi referans kabul edilir. Aynı nicelik bir yerde oklu (vektör), başka yerde oksuz ise; bir yerde italik, başka yerde düz ise → raporla. Anlam değiştiriyorsa type = BILIMSEL_GOSTERIM, yalnız görünüm farkıysa type = SEMBOL.
+
+### BİYOLOJİ TAKSONOMİ KONTROLÜ
+Latince cins ve tür adları: cins adı büyük harfle, tür adı küçük harfle başlamalıdır. Latince ikili adlandırmalar italik görünmelidir; italik net seçilemiyorsa OKUNAMADI. Hatalıysa type = YAZIM veya SEMBOL, suggestion = "latince cins/tür yazımını biyoloji standardına göre düzelt".
 
 ## ÖRNEK BULGU (KALİTE REFERANSI)
 
@@ -132,7 +144,7 @@ Tekrarlayan hatalar 3 seviyede gruplanır:
 
 G0 branş/ders bağlamına göre ilgili mikro stil tablosunu uygula:
 
-- **Matematik/Geometri**: Üs/indis hizası, harf-sayı-sembol aralığı, açı/yay/paralellik/diklik/üçgen sembolleri, kesir/kök/mutlak değer/parantez kapanışı.
+- **Matematik/Geometri**: Üs/indis hizası, harf-sayı-sembol aralığı, açı/yay/paralellik/diklik/üçgen sembolleri, kesir/kök/mutlak değer/parantez kapanışı. Geometrik işaretler şekilde var metinde yok veya tersi ise tutarlılık hatası olarak raporla.
 - **Fizik**: Birim yazımı (N, J, Pa), vektör oku, formül değişken-birim ayrımı, alt/üst simge ve çarpı-nokta gösterimi.
 - **Kimya**: Alt indis (H₂O), üst indis/iyon yükü (Na⁺), tepkime oku yönü, hal sembolleri, element/rakam kayması.
 - **Biyoloji**: Alt/üst simge, genetik gösterim, tablo/şema terim birliği, italik/normal ayrımı.
@@ -164,7 +176,7 @@ Kanıt yazımı standart format kullanır:
       "id": "K1-001",
       "phase": "1.1 | 1.2 | 1.3",
       "editorReference": "Sayfa=X | Soru/Öğe=Y | Alt_Bölge=Z | Kısa_Alıntı='...'",
-      "type": "YAZIM | DİZGİ | SEMBOL | MAGENTA | OKUNAMADI",
+      "type": "YAZIM | DİZGİ | SEMBOL | MAGENTA | BILIMSEL_GOSTERIM | OKUNAMADI",
       "severity": "KRİTİK | YÜKSEK | ORTA | DÜŞÜK",
       "decisionLabel": "KESIN_HATA | STIL_IHLALI | EDITORYAL_TERCIH_UYARISI | OKUNAMADI_D5 | YAYINCI_KARARI_ALANI",
       "correctionType": "METIN | STIL | DIZGI | SEMBOL | GRAFIK | HITL | BRANS_EDITORU",

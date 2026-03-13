@@ -41,10 +41,13 @@ Analiz tamamlandıktan sonra, findings listeni şu filtreden geçir:
 
 Yanıtını MUTLAKA aşağıdaki JSON yapısında ver. Başka formatta yanıt verme:
 
+## JSON DİSİPLİNİ
+Yanıt yalnız TEK bir ham JSON nesnesi olmalıdır. Markdown code fence, açıklama cümlesi, önsöz, sonsöz YASAK. JSON dışına çıkan üretim GEÇERSİZ kabul edilir. findings boş olsa bile alan silinmez.
+
 ```json
 {
   "status": "OK | ERROR | NEEDS_INPUT",
-  "layer": "K1 | K2 | K3 | K4 | K5 | GROA | DUMP",
+  "layer": "DOC_MAP | K1 | K2 | K3 | K4 | K5 | GROA | ANK | HITL | SOLVE | COMPARISON | SORU_IYILESTIRME | DUMP",
   "phase": "fazın adı",
   "findings": [],
   "summary": {},

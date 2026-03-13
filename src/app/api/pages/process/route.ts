@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { processPage } from "@/lib/gemini/processor";
+import { checkJobAccess } from "@/lib/auth-helpers";
+import { trackTokenUsage } from "@/lib/token-tracker";
 
 export const maxDuration = 120;
 
@@ -24,12 +26,27 @@ export async function POST(request: Request) {
       );
     }
 
+    const access = await checkJobAccess(body.jobId);
+    if (!access.authorized) {
+      return NextResponse.json({ error: "Erişim yetkiniz yok" }, { status: access.userId ? 403 : 401 });
+    }
+
     const result = await processPage(
       body.jobId,
       body.sayfaIndex,
       body.imageBase64,
       body.imageMimeType
     );
+
+    void trackTokenUsage({
+      userId: access.userId!,
+      module: "YAZI",
+      operation: "process",
+      model: "gemini-2.5-flash",
+      inputTokens: result.inputTokens,
+      outputTokens: result.outputTokens,
+      jobId: body.jobId,
+    });
 
     return NextResponse.json({
       page: result.page,

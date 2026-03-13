@@ -9,7 +9,7 @@ export async function GET() {
     return NextResponse.json({ error: "Yetkisiz" }, { status: 403 });
   }
 
-  const [totalUsers, activeUsers, companyCounts, recentLogins] =
+  const [totalUsers, activeUsers, companyCounts, recentLogins, projectCount, editorSessionCount, sekilSessionCount, tokenTotals] =
     await Promise.all([
       prisma.user.count(),
       prisma.user.count({ where: { isActive: true } }),
@@ -31,6 +31,13 @@ export async function GET() {
           lastLoginAt: true,
         },
       }),
+      prisma.project.count(),
+      prisma.editorSession.count(),
+      prisma.sekilSession.count(),
+      prisma.tokenUsage.aggregate({
+        _sum: { totalTokens: true, inputTokens: true, outputTokens: true },
+        _count: true,
+      }),
     ]);
 
   return NextResponse.json({
@@ -38,5 +45,14 @@ export async function GET() {
     activeUsers,
     companyCounts,
     recentLogins,
+    projectCount,
+    editorSessionCount,
+    sekilSessionCount,
+    tokenTotals: {
+      totalTokens: tokenTotals._sum.totalTokens ?? 0,
+      totalInputTokens: tokenTotals._sum.inputTokens ?? 0,
+      totalOutputTokens: tokenTotals._sum.outputTokens ?? 0,
+      callCount: tokenTotals._count,
+    },
   });
 }

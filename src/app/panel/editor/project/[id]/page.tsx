@@ -1,6 +1,8 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { prisma } from "@/lib/db";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
@@ -33,6 +35,10 @@ export default async function EditorProjectDetailPage({
 }) {
   const { id } = await params;
 
+  const session = await getServerSession(authOptions);
+  const isAdmin = (session?.user as any)?.role === "ADMIN";
+  const userId = session?.user?.id;
+
   const project = await prisma.editorProject.findUnique({
     where: { id },
     include: {
@@ -46,6 +52,7 @@ export default async function EditorProjectDetailPage({
   });
 
   if (!project) notFound();
+  if (!isAdmin && project.userId !== userId) redirect("/panel/editor");
 
   return (
     <main className="min-h-screen bg-white">

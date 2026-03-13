@@ -1,9 +1,15 @@
 import { NextResponse } from "next/server";
 import { createSession } from "@/lib/sekil/services/sessionManager";
+import { getAuthSession } from "@/lib/auth-helpers";
 import type { SekilSessionConfig } from "@/lib/sekil/types";
 
 export async function POST(request: Request) {
   try {
+    const auth = await getAuthSession();
+    if (!auth.authorized) {
+      return NextResponse.json({ error: "Erişim yetkiniz yok" }, { status: 401 });
+    }
+
     const body = await request.json();
 
     const { level, subject, subjectLabel, compositionInput } = body;
@@ -30,7 +36,7 @@ export async function POST(request: Request) {
       compositionInput,
     };
 
-    const session = await createSession(config, body.projectId);
+    const session = await createSession(config, body.projectId, auth.userId!);
 
     return NextResponse.json(session, { status: 201 });
   } catch (error) {

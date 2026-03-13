@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/editor/services/sessionManager";
 import { runFullAnalysis, runSelectedLayers } from "@/lib/editor/services/layerOrchestrator";
+import { checkEditorSessionAccess } from "@/lib/auth-helpers";
+import { trackTokenUsage } from "@/lib/token-tracker";
 import type { AnalyzeRequest, AnalysisLayerName } from "@/lib/editor/types";
 import { ANALYSIS_LAYERS } from "@/lib/editor/config/layers";
 
@@ -11,6 +13,11 @@ export async function POST(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
+
+  const access = await checkEditorSessionAccess(id);
+  if (!access.authorized) {
+    return NextResponse.json({ error: "Erişim yetkiniz yok" }, { status: access.userId ? 403 : 401 });
+  }
 
   try {
     const session = await getSession(id);
@@ -28,8 +35,27 @@ export async function POST(
     const body: AnalyzeRequest = await request.json();
     const { mode, layers } = body;
 
+    const model = session.aiModel === 'gpt'
+      ? 'gpt-4.1'
+      : session.aiModel === 'hybrid'
+        ? 'mixed'
+        : 'gemini-3-flash-preview';
+
     if (mode === 'full') {
       const result = await runFullAnalysis(id);
+
+      if (result.tokenUsage.totalInputTokens > 0) {
+        void trackTokenUsage({
+          userId: access.userId!,
+          module: "EDITOR",
+          operation: "analyze",
+          model,
+          inputTokens: result.tokenUsage.totalInputTokens,
+          outputTokens: result.tokenUsage.totalOutputTokens,
+          sessionId: id,
+        });
+      }
+
       return NextResponse.json(result);
     }
 
@@ -54,6 +80,19 @@ export async function POST(
       }
 
       const result = await runSelectedLayers(id, validLayers);
+
+      if (result.tokenUsage.totalInputTokens > 0) {
+        void trackTokenUsage({
+          userId: access.userId!,
+          module: "EDITOR",
+          operation: "analyze",
+          model,
+          inputTokens: result.tokenUsage.totalInputTokens,
+          outputTokens: result.tokenUsage.totalOutputTokens,
+          sessionId: id,
+        });
+      }
+
       return NextResponse.json(result);
     }
 

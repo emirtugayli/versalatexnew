@@ -42,6 +42,12 @@ export default async function AdminLayout({
             >
               Kullanıcılar
             </Link>
+            <Link
+              href="/admin/token-usage"
+              className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+            >
+              Token Kullanımı
+            </Link>
             <Separator orientation="vertical" className="h-4" />
             <Link
               href="/panel"

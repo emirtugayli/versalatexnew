@@ -3,6 +3,8 @@ import { prisma } from "@/lib/db";
 import { callGeminiTextOnly } from "@/lib/gemini/client";
 import { parseGeminiResponse } from "@/lib/gemini/parser";
 import { MAP_ANALYSIS_PROMPT } from "@/lib/prompts/modules";
+import { checkJobAccess } from "@/lib/auth-helpers";
+import { trackTokenUsage } from "@/lib/token-tracker";
 
 export const maxDuration = 300;
 
@@ -24,6 +26,11 @@ export async function POST(request: Request) {
         { error: "jobId ve items zorunludur." },
         { status: 400 }
       );
+    }
+
+    const access = await checkJobAccess(body.jobId);
+    if (!access.authorized) {
+      return NextResponse.json({ error: "Erişim yetkiniz yok" }, { status: access.userId ? 403 : 401 });
     }
 
     const results: Array<{
@@ -116,6 +123,18 @@ export async function POST(request: Request) {
       (sum, r) => sum + (r.outputTokens ?? 0),
       0
     );
+
+    if (totalInputTokens > 0 || totalOutputTokens > 0) {
+      void trackTokenUsage({
+        userId: access.userId!,
+        module: "YAZI",
+        operation: "map",
+        model: "gemini-2.5-flash",
+        inputTokens: totalInputTokens,
+        outputTokens: totalOutputTokens,
+        jobId: body.jobId,
+      });
+    }
 
     return NextResponse.json({
       results,

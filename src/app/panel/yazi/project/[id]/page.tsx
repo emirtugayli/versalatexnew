@@ -1,6 +1,8 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { prisma } from "@/lib/db";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import AppHeader from "@/components/layout/AppHeader";
@@ -26,6 +28,10 @@ export default async function ProjectDetailPage({
 }) {
   const { id } = await params;
 
+  const session = await getServerSession(authOptions);
+  const isAdmin = (session?.user as any)?.role === "ADMIN";
+  const userId = session?.user?.id;
+
   const project = await prisma.project.findUnique({
     where: { id },
     include: {
@@ -39,6 +45,7 @@ export default async function ProjectDetailPage({
   });
 
   if (!project) notFound();
+  if (!isAdmin && project.userId !== userId) redirect("/panel/yazi");
 
   return (
     <main className="min-h-screen bg-white">

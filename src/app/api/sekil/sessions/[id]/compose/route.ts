@@ -10,6 +10,8 @@ import {
 import { assemblePrompt } from "@/lib/sekil/prompts/assembler";
 import { callSekilTextGemini } from "@/lib/sekil/services/geminiTextClient";
 import { parseCvpResponse } from "@/lib/sekil/services/responseParser";
+import { checkSekilSessionAccess } from "@/lib/auth-helpers";
+import { trackTokenUsage } from "@/lib/token-tracker";
 
 export const maxDuration = 120;
 
@@ -20,6 +22,11 @@ export async function POST(
   const { id } = await params;
 
   try {
+    const access = await checkSekilSessionAccess(id);
+    if (!access.authorized) {
+      return NextResponse.json({ error: "Erişim yetkiniz yok" }, { status: access.userId ? 403 : 401 });
+    }
+
     const session = await getSession(id);
     if (!session) {
       return NextResponse.json({ error: "Session bulunamadı." }, { status: 404 });
@@ -48,6 +55,16 @@ export async function POST(
     await saveCvpData(id, JSON.stringify(cvpResult.data));
     await saveBuffer(id, 'cvp', cvpResult);
     await completePhase(id, 'CVP');
+
+    void trackTokenUsage({
+      userId: access.userId!,
+      module: "SEKIL",
+      operation: "compose",
+      model: "gemini-3-flash-preview",
+      inputTokens: geminiResult.inputTokens,
+      outputTokens: geminiResult.outputTokens,
+      sessionId: id,
+    });
 
     return NextResponse.json({
       cvpResult,

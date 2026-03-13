@@ -34,7 +34,10 @@ export async function callGemini(
     systemInstruction: systemPrompt,
     generationConfig: {
       temperature: 0.1,
-      maxOutputTokens: 8192,
+      maxOutputTokens: 65536,
+      responseMimeType: "application/json",
+      // @ts-expect-error — thinkingConfig henüz SDK type'larında tanımlı olmayabilir
+      thinkingConfig: { thinkingBudget: 8192 },
     },
     safetySettings: SAFETY_SETTINGS,
   });
@@ -81,7 +84,9 @@ export async function callGeminiTextOnly(
     model: "gemini-2.5-flash",
     generationConfig: {
       temperature: 0.1,
-      maxOutputTokens: 8192,
+      maxOutputTokens: 65536,
+      // @ts-expect-error — thinkingConfig henüz SDK type'larında tanımlı olmayabilir
+      thinkingConfig: { thinkingBudget: 8192 },
     },
     safetySettings: SAFETY_SETTINGS,
     ...(systemInstruction ? { systemInstruction } : {}),

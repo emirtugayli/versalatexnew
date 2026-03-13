@@ -9,11 +9,14 @@ import { cn } from "@/lib/utils";
 const LAYER_ORDER = ["K1", "K2", "K3", "K4", "K5"];
 
 export default function AnalysisProgress() {
-  const { sessionId, flowState, setCurrentRunningLayer } = useEditorStore();
+  const { sessionId, flowState, selectedLayers, setCurrentRunningLayer } = useEditorStore();
   const [polledLayer, setPolledLayer] = useState<string | null>(null);
   const [polledPhase, setPolledPhase] = useState<string | null>(null);
   const [polledAiModel, setPolledAiModel] = useState<string | null>(null);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  // Seçili katmanları kanonik sırada filtrele
+  const activeLayers = LAYER_ORDER.filter((l) => selectedLayers.includes(l as never));
 
   useEffect(() => {
     if (flowState !== "ANALYZING" || !sessionId) return;
@@ -43,9 +46,9 @@ export default function AnalysisProgress() {
     };
   }, [flowState, sessionId, setCurrentRunningLayer]);
 
-  const currentIdx = polledLayer ? LAYER_ORDER.indexOf(polledLayer) : -1;
+  const currentIdx = polledLayer ? activeLayers.indexOf(polledLayer) : -1;
   const progressPercent =
-    currentIdx >= 0 ? Math.round(((currentIdx + 0.5) / LAYER_ORDER.length) * 100) : 0;
+    currentIdx >= 0 ? Math.round(((currentIdx + 0.5) / activeLayers.length) * 100) : 0;
 
   return (
     <div className="space-y-5">
@@ -61,7 +64,7 @@ export default function AnalysisProgress() {
       <Progress value={progressPercent} className="h-2.5" />
 
       <div className="space-y-1">
-        {LAYER_ORDER.map((layer, idx) => {
+        {activeLayers.map((layer, idx) => {
           const isCompleted =
             currentIdx > idx ||
             (currentIdx === idx && polledPhase === "COMPLETED");
@@ -93,8 +96,11 @@ export default function AnalysisProgress() {
       </div>
 
       <p className="text-xs text-gray-500">
-        Analiz tamamlanana kadar lütfen bekleyin. Bu işlem birkaç dakika
-        sürebilir.
+        {activeLayers.length < 5
+          ? `${activeLayers.length} katman analiz ediliyor.`
+          : "Tam analiz devam ediyor."
+        }{" "}
+        Bu işlem birkaç dakika sürebilir.
       </p>
     </div>
   );
