@@ -20,13 +20,47 @@ export default function CVPSelector({ sessionId }: CVPSelectorProps) {
   const setSelectedVariant = useSekilStore((s) => s.setSelectedVariant);
   const setFlowState = useSekilStore((s) => s.setFlowState);
   const setError = useSekilStore((s) => s.setError);
+  const resetForNewRender = useSekilStore((s) => s.resetForNewRender);
 
   const [confirming, setConfirming] = useState(false);
 
   if (!cvpVariants) return null;
 
-  const isLocked =
-    flowState !== "SELECTING_VARIANT" && flowState !== "COMPOSING";
+  // Allow selection when in SELECTING_VARIANT, CVP_READY, or after render
+  const canSelect = flowState !== "COMPOSING" && flowState !== "ANALYZING";
+
+  // Show confirm button only when selecting for the first time
+  const showConfirm = flowState === "SELECTING_VARIANT";
+
+  async function handleSelect(key: "A" | "B" | "C") {
+    if (!canSelect) return;
+    setSelectedVariant(key);
+
+    // If already past CVP (rendered), re-select variant and reset render
+    if (flowState !== "SELECTING_VARIANT") {
+      setConfirming(true);
+      try {
+        const res = await fetch(
+          `/api/sekil/sessions/${sessionId}/select-variant`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ variant: key }),
+          }
+        );
+        if (res.ok) {
+          resetForNewRender();
+        } else {
+          const data = await res.json();
+          setError(data.error ?? "Varyant seçimi başarısız.");
+        }
+      } catch {
+        setError("Ağ hatası.");
+      } finally {
+        setConfirming(false);
+      }
+    }
+  }
 
   async function handleConfirm() {
     if (!selectedVariant) return;
@@ -60,6 +94,9 @@ export default function CVPSelector({ sessionId }: CVPSelectorProps) {
         <Badge variant="outline" className="text-xs">
           {cvpVariants.cvpMode === "DENSITY" ? "Yoğunluk" : "Kompozisyon"}
         </Badge>
+        {confirming && (
+          <Loader2 className="h-3.5 w-3.5 animate-spin text-gray-400" />
+        )}
       </div>
 
       <div className="space-y-2">
@@ -73,14 +110,13 @@ export default function CVPSelector({ sessionId }: CVPSelectorProps) {
               key={key}
               type="button"
               className={cn(
-                "w-full text-left p-4 rounded-xl border transition-all",
+                "w-full text-left p-3 rounded-xl border transition-all",
                 isSelected
                   ? "border-gray-900 bg-gray-50"
                   : "border-gray-200 hover:border-gray-300",
-                isLocked && !isSelected && "opacity-50 cursor-default"
               )}
-              onClick={() => !isLocked && setSelectedVariant(key)}
-              disabled={isLocked && !isSelected}
+              onClick={() => handleSelect(key)}
+              disabled={!canSelect || confirming}
             >
               <div className="flex items-center gap-2 mb-1">
                 <Badge
@@ -104,7 +140,7 @@ export default function CVPSelector({ sessionId }: CVPSelectorProps) {
         })}
       </div>
 
-      {!isLocked && (
+      {showConfirm && (
         <Button
           onClick={handleConfirm}
           disabled={!selectedVariant || confirming}

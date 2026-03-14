@@ -10,6 +10,7 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
+
   const token = await getToken({
     req: request,
     secret: process.env.NEXTAUTH_SECRET,

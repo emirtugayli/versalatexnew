@@ -5,7 +5,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { useSekilStore } from "@/store/sekilStore";
-import { ImagePlus, X } from "lucide-react";
+import { ImagePlus, X, Lock } from "lucide-react";
 
 const MAX_DIMENSION = 2048;
 const JPEG_QUALITY = 0.85;
@@ -82,6 +82,12 @@ export default function CompositionPanel({
     return (
       <div className="flex flex-col h-full p-4 gap-3">
         <Label className="text-sm font-semibold text-gray-900">Kompozisyon Metni</Label>
+        {isDisabled && (
+          <div className="flex items-center gap-2 rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-xs text-amber-700">
+            <Lock className="h-3.5 w-3.5 shrink-0" />
+            İşlem sürerken metin düzenlenemez. &quot;Tekrar Üret&quot; ile yeni üretim başlatabilirsiniz.
+          </div>
+        )}
         <Textarea
           value={inputText}
           onChange={(e) => setInputText(e.target.value)}
@@ -104,6 +110,12 @@ export default function CompositionPanel({
   return (
     <div className="flex flex-col h-full p-4 gap-3">
       <Label className="text-sm font-semibold text-gray-900">{label}</Label>
+      {isDisabled && (
+        <div className="flex items-center gap-2 rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-xs text-amber-700">
+          <Lock className="h-3.5 w-3.5 shrink-0" />
+          İşlem sürerken görsel değiştirilemez. &quot;Tekrar Üret&quot; ile yeni üretim başlatabilirsiniz.
+        </div>
+      )}
 
       {inputImageBase64 ? (
         <div className="relative flex-1 flex items-center justify-center bg-gray-50 rounded-2xl overflow-hidden border border-gray-200">

@@ -1,36 +1,43 @@
 import { GoogleGenAI, Modality } from "@google/genai";
-import type { GeminiImageResult } from '../types';
+import type { GeminiImageResult, SekilImageGenerationOptions } from '../types';
 
-const SEKIL_IMAGE_MODEL = 'gemini-2.5-flash-image';
+const SEKIL_IMAGE_MODEL = 'gemini-3.1-flash-image-preview';
 
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY ?? "" });
 
 /**
- * Sekil Engine gorsel uretim client.
- * RENDER fazi icin. Gemini 2.5 Flash native image generation.
+ * Sekil Engine görsel üretim client.
+ * RENDER fazı için. Gemini 3.1 Flash native image generation.
+ *
+ * Karakter referans görselleri ve stil referans görseli desteği:
+ * - Max 4 karakter referans görseli
+ * - Max 1 stil referans görseli
+ * - Negatif prompt desteği
  */
 export async function generateSekilImage(
   prompt: string,
-  aspectRatio?: string
+  options?: SekilImageGenerationOptions
 ): Promise<GeminiImageResult> {
-  return await callImageWithRetry(prompt, aspectRatio);
+  return await callImageWithRetry(prompt, options);
 }
 
 async function callImageWithRetry(
   prompt: string,
-  aspectRatio?: string,
+  options?: SekilImageGenerationOptions,
   maxRetries = 3
 ): Promise<GeminiImageResult> {
   let lastError: Error | null = null;
+
+  // Build contents with reference images
+  const contents = buildContents(prompt, options);
 
   for (let attempt = 0; attempt <= maxRetries; attempt++) {
     try {
       const response = await ai.models.generateContent({
         model: SEKIL_IMAGE_MODEL,
-        contents: prompt,
+        contents,
         config: {
           responseModalities: [Modality.TEXT, Modality.IMAGE],
-          ...(aspectRatio && aspectRatio !== 'AUTO' ? {} : {}),
         },
       });
 
@@ -50,7 +57,6 @@ async function callImageWithRetry(
       }
 
       if (!imageBase64) {
-        // Gemini sadece text dondu — gorsel uretilemedi
         const reason = textResponse
           ? `Gemini görsel üretemedi. Yanıt: ${textResponse.slice(0, 200)}`
           : 'Gemini yanıtında görsel bulunamadı.';
@@ -81,7 +87,7 @@ async function callImageWithRetry(
         continue;
       }
 
-      // Gorsel uretim hatasi — text-only response
+      // Görsel üretim hatası — text-only response
       if (message.includes('görsel üretemedi') || message.includes('görsel bulunamadı')) {
         throw lastError;
       }
@@ -91,4 +97,63 @@ async function callImageWithRetry(
   }
 
   throw lastError || new Error('Gemini Image API çağrısı başarısız');
+}
+
+/**
+ * Build Gemini contents array with text prompt and optional reference images.
+ * Reference images are passed as inline data parts alongside the text prompt.
+ */
+function buildContents(
+  prompt: string,
+  options?: SekilImageGenerationOptions
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+): any {
+  const hasRefs = (options?.characterRefs && options.characterRefs.length > 0) ||
+                  options?.styleRef;
+
+  if (!hasRefs) {
+    // Simple text-only prompt (backward compatible)
+    return prompt;
+  }
+
+  // Build multimodal content parts
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const parts: any[] = [];
+
+  // Add character reference images first
+  if (options?.characterRefs) {
+    for (const ref of options.characterRefs.slice(0, 4)) {
+      parts.push({
+        text: `[Character Reference: ${ref.description}]`,
+      });
+      parts.push({
+        inlineData: {
+          data: ref.image,
+          mimeType: 'image/png',
+        },
+      });
+    }
+  }
+
+  // Add style reference image
+  if (options?.styleRef) {
+    parts.push({
+      text: `[Style Reference: ${options.styleRef.description}]`,
+    });
+    parts.push({
+      inlineData: {
+        data: options.styleRef.image,
+        mimeType: 'image/png',
+      },
+    });
+  }
+
+  // Add the main prompt text (with negative prompt appended)
+  let fullPrompt = prompt;
+  if (options?.negativePrompt) {
+    fullPrompt += `\n\nNEGATIVE (do NOT include): ${options.negativePrompt}`;
+  }
+  parts.push({ text: fullPrompt });
+
+  return [{ role: 'user', parts }];
 }

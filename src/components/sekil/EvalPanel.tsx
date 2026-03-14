@@ -44,7 +44,7 @@ export default function EvalPanel() {
   ] as const;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <div className="flex items-center gap-3">
         <h3 className="text-sm font-semibold text-gray-900">Pedagojik Değerlendirme</h3>
         <Badge variant="outline" className={cn("text-sm px-3 py-1", scoreStyle)}>

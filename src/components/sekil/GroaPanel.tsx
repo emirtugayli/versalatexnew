@@ -100,7 +100,7 @@ export default function GroaPanel() {
   const matchInfo = MATCH_STYLES[d.overallMatch] ?? MATCH_STYLES.PARTIAL;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <div className="flex items-center gap-3">
         <h3 className="text-sm font-semibold text-gray-900">GROA Doğrulama</h3>
         <Badge variant="outline" className={cn("text-sm px-3 py-1", matchInfo.class)}>
@@ -109,7 +109,7 @@ export default function GroaPanel() {
       </div>
 
       {/* Checks */}
-      <div className="border border-gray-200 rounded-xl p-4 space-y-3">
+      <div className="border border-gray-200 rounded-xl p-3 space-y-2">
         <h4 className="text-sm font-semibold text-gray-900">Kontroller</h4>
         <div className="space-y-2">
           {d.checks.map((check, i) => (

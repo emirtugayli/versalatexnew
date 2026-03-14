@@ -1,11 +1,37 @@
 "use client";
 
-import { useSekilStore } from "@/store/sekilStore";
+import { useSekilStore, type SekilFlowState } from "@/store/sekilStore";
 import { Button } from "@/components/ui/button";
-import { Loader2 } from "lucide-react";
+import { Loader2, Check } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 interface ActionBarProps {
   sessionId: string;
+}
+
+const STEPS = [
+  { label: "Analiz", states: ["ANALYZING", "ANALYSIS_DONE"] },
+  { label: "Kompozisyon", states: ["COMPOSING", "SELECTING_VARIANT", "CVP_READY"] },
+  { label: "Üretim", states: ["RENDERING", "RENDERED"] },
+  { label: "Değerlendirme", states: ["EVALUATING", "EVALUATED"] },
+  { label: "Doğrulama", states: ["GROA_RUNNING", "GROA_DONE"] },
+] as const;
+
+const FLOW_ORDER: SekilFlowState[] = [
+  "READY", "ANALYZING", "ANALYSIS_DONE", "COMPOSING",
+  "SELECTING_VARIANT", "CVP_READY", "RENDERING", "RENDERED",
+  "EVALUATING", "EVALUATED", "GROA_RUNNING", "GROA_DONE",
+];
+
+function getStepStatus(step: typeof STEPS[number], flowState: SekilFlowState): "done" | "active" | "pending" {
+  const currentIdx = FLOW_ORDER.indexOf(flowState);
+  const stepStates = step.states as readonly string[];
+  const firstIdx = FLOW_ORDER.indexOf(stepStates[0] as SekilFlowState);
+  const lastIdx = FLOW_ORDER.indexOf(stepStates[stepStates.length - 1] as SekilFlowState);
+
+  if (currentIdx > lastIdx) return "done";
+  if (currentIdx >= firstIdx && currentIdx <= lastIdx) return "active";
+  return "pending";
 }
 
 export default function ActionBar({ sessionId }: ActionBarProps) {
@@ -19,6 +45,7 @@ export default function ActionBar({ sessionId }: ActionBarProps) {
   const loading = useSekilStore((s) => s.loading);
   const totalInputTokens = useSekilStore((s) => s.totalInputTokens);
   const totalOutputTokens = useSekilStore((s) => s.totalOutputTokens);
+  const selectedCharacterIds = useSekilStore((s) => s.selectedCharacterIds);
 
   const setFlowState = useSekilStore((s) => s.setFlowState);
   const setLoading = useSekilStore((s) => s.setLoading);
@@ -125,7 +152,13 @@ export default function ActionBar({ sessionId }: ActionBarProps) {
     setFlowState("RENDERING");
 
     try {
-      const res = await fetch(`${base}/render`, { method: "POST" });
+      const res = await fetch(`${base}/render`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          characterIds: selectedCharacterIds.length > 0 ? selectedCharacterIds : undefined,
+        }),
+      });
 
       if (!res.ok) {
         const data = await res.json();
@@ -257,14 +290,6 @@ export default function ActionBar({ sessionId }: ActionBarProps) {
 
   // --- Determine buttons ---
 
-  const isProcessing = [
-    "ANALYZING",
-    "COMPOSING",
-    "RENDERING",
-    "EVALUATING",
-    "GROA_RUNNING",
-  ].includes(flowState);
-
   const canAnalyze =
     flowState === "READY" &&
     (session?.compositionInput === "TEXT"
@@ -272,131 +297,172 @@ export default function ActionBar({ sessionId }: ActionBarProps) {
       : !!inputImageBase64);
 
   return (
-    <div className="border-t bg-gray-50/50 px-4 py-3 flex items-center gap-3">
-      {/* Primary actions */}
-      {flowState === "READY" && (
-        <Button
-          onClick={handleAnalyze}
-          disabled={!canAnalyze || loading}
-          className="bg-gray-900 text-white hover:bg-gray-800 rounded-xl"
-        >
-          Analiz Et
-        </Button>
+    <div className="border-t bg-gray-50/50">
+      {/* Step indicator */}
+      {flowState !== "READY" && (
+        <div className="px-4 pt-2 flex items-center gap-1">
+          {STEPS.map((step, i) => {
+            const status = getStepStatus(step, flowState);
+            return (
+              <div key={step.label} className="flex items-center">
+                {i > 0 && (
+                  <div className={cn(
+                    "w-4 h-px mx-1",
+                    status === "pending" ? "bg-gray-200" : "bg-gray-400"
+                  )} />
+                )}
+                <span className={cn(
+                  "text-[11px] flex items-center gap-1",
+                  status === "done" && "text-gray-500",
+                  status === "active" && "text-gray-900 font-semibold",
+                  status === "pending" && "text-gray-300",
+                )}>
+                  {status === "done" && <Check className="h-3 w-3" />}
+                  {step.label}
+                </span>
+              </div>
+            );
+          })}
+        </div>
       )}
 
-      {flowState === "ANALYZING" && (
-        <Button disabled className="rounded-xl">
-          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-          Analiz Ediliyor...
-        </Button>
-      )}
-
-      {flowState === "ANALYSIS_DONE" && (
-        <Button
-          onClick={handleCompose}
-          disabled={loading}
-          className="bg-gray-900 text-white hover:bg-gray-800 rounded-xl"
-        >
-          Kompozisyon Oluştur
-        </Button>
-      )}
-
-      {flowState === "COMPOSING" && (
-        <Button disabled className="rounded-xl">
-          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-          Oluşturuluyor...
-        </Button>
-      )}
-
-      {flowState === "CVP_READY" && (
-        <Button
-          onClick={handleRender}
-          disabled={loading}
-          className="bg-gray-900 text-white hover:bg-gray-800 rounded-xl"
-        >
-          Görsel Üret
-        </Button>
-      )}
-
-      {flowState === "RENDERING" && (
-        <Button disabled className="rounded-xl">
-          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-          Üretiliyor...
-        </Button>
-      )}
-
-      {flowState === "RENDERED" && (
-        <>
+      {/* Actions row */}
+      <div className="px-4 py-2.5 flex items-center gap-3">
+        {/* Primary actions */}
+        {flowState === "READY" && (
           <Button
-            onClick={handleEvaluate}
+            onClick={handleAnalyze}
+            disabled={!canAnalyze || loading}
+            className="bg-gray-900 text-white hover:bg-gray-800 rounded-xl"
+          >
+            Analiz Et
+          </Button>
+        )}
+
+        {flowState === "ANALYZING" && (
+          <Button disabled className="rounded-xl">
+            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            Analiz Ediliyor...
+          </Button>
+        )}
+
+        {flowState === "ANALYSIS_DONE" && (
+          <>
+            <Button
+              onClick={handleCompose}
+              disabled={loading}
+              className="bg-gray-900 text-white hover:bg-gray-800 rounded-xl"
+            >
+              Kompozisyon Oluştur
+            </Button>
+            <Button
+              variant="outline"
+              onClick={handleRender}
+              disabled={loading}
+              className="rounded-xl"
+            >
+              Doğrudan Üret
+            </Button>
+          </>
+        )}
+
+        {flowState === "COMPOSING" && (
+          <Button disabled className="rounded-xl">
+            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            Oluşturuluyor...
+          </Button>
+        )}
+
+        {flowState === "CVP_READY" && (
+          <Button
+            onClick={handleRender}
             disabled={loading}
             className="bg-gray-900 text-white hover:bg-gray-800 rounded-xl"
           >
-            Değerlendir
+            Görsel Üret
           </Button>
-          <Button variant="outline" onClick={handleGroa} disabled={loading} className="rounded-xl">
-            GROA
+        )}
+
+        {flowState === "RENDERING" && (
+          <Button disabled className="rounded-xl">
+            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            Üretiliyor...
           </Button>
+        )}
+
+        {flowState === "RENDERED" && (
+          <>
+            <Button
+              onClick={handleEvaluate}
+              disabled={loading}
+              className="bg-gray-900 text-white hover:bg-gray-800 rounded-xl"
+            >
+              Değerlendir
+            </Button>
+            <Button variant="outline" onClick={handleGroa} disabled={loading} className="rounded-xl">
+              Görsel Doğrulama (GROA)
+            </Button>
+            <Button
+              variant="outline"
+              onClick={handleNewRender}
+              disabled={loading}
+              className="rounded-xl"
+            >
+              Tekrar Üret
+            </Button>
+          </>
+        )}
+
+        {flowState === "EVALUATING" && (
+          <Button disabled className="rounded-xl">
+            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            Değerlendiriliyor...
+          </Button>
+        )}
+
+        {flowState === "EVALUATED" && (
+          <>
+            <Button
+              onClick={handleGroa}
+              disabled={loading}
+              className="bg-gray-900 text-white hover:bg-gray-800 rounded-xl"
+            >
+              Görsel Doğrulama (GROA)
+            </Button>
+            <Button
+              variant="outline"
+              onClick={handleNewRender}
+              disabled={loading}
+              className="rounded-xl"
+            >
+              Tekrar Üret
+            </Button>
+          </>
+        )}
+
+        {flowState === "GROA_RUNNING" && (
+          <Button disabled className="rounded-xl">
+            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            Doğrulanıyor...
+          </Button>
+        )}
+
+        {flowState === "GROA_DONE" && (
           <Button
             variant="outline"
             onClick={handleNewRender}
             disabled={loading}
             className="rounded-xl"
           >
-            Yeni Üretim
+            Tekrar Üret
           </Button>
-        </>
-      )}
+        )}
 
-      {flowState === "EVALUATING" && (
-        <Button disabled className="rounded-xl">
-          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-          Değerlendiriliyor...
-        </Button>
-      )}
-
-      {flowState === "EVALUATED" && (
-        <>
-          <Button
-            onClick={handleGroa}
-            disabled={loading}
-            className="bg-gray-900 text-white hover:bg-gray-800 rounded-xl"
-          >
-            GROA
-          </Button>
-          <Button
-            variant="outline"
-            onClick={handleNewRender}
-            disabled={loading}
-            className="rounded-xl"
-          >
-            Yeni Üretim
-          </Button>
-        </>
-      )}
-
-      {flowState === "GROA_RUNNING" && (
-        <Button disabled className="rounded-xl">
-          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-          GROA Çalışıyor...
-        </Button>
-      )}
-
-      {flowState === "GROA_DONE" && (
-        <Button
-          variant="outline"
-          onClick={handleNewRender}
-          disabled={loading}
-          className="rounded-xl"
-        >
-          Yeni Üretim
-        </Button>
-      )}
-
-      {/* Token counter */}
-      <div className="ml-auto flex items-center gap-2 text-xs text-gray-500 font-mono">
-        <span>Giriş: {totalInputTokens.toLocaleString("tr-TR")}</span>
-        <span>Çıkış: {totalOutputTokens.toLocaleString("tr-TR")}</span>
+        {/* Token counter */}
+        <div className="ml-auto flex items-center gap-2 text-xs text-gray-500 font-mono">
+          <span>Giriş: {totalInputTokens.toLocaleString("tr-TR")}</span>
+          <span>Çıkış: {totalOutputTokens.toLocaleString("tr-TR")}</span>
+        </div>
       </div>
     </div>
   );

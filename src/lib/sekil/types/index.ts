@@ -20,9 +20,12 @@ export type StyleFreedom = 'FREE' | 'LIMITED' | 'RESTRICTED';
 export interface StyleDefinition {
   id: string;
   label: string;
+  displayName: string;
+  thumbnailPath: string;
   category: StyleCategory;
   description_tr: string;
   token_set_en: string;
+  negative_prompt_en?: string;
 }
 
 export interface StyleMismatchResult {
@@ -52,6 +55,9 @@ export interface SekilSessionConfig {
 export interface SekilSessionState {
   id: string;
 
+  // Proje
+  projectId: string | null;
+
   // Config
   level: string;
   subject: string;
@@ -67,6 +73,7 @@ export interface SekilSessionState {
   selectedStyleTokenSet: string | null;
   styleSource: string | null;
   userStylePrompt: string | null;
+  styleProfileId: string | null;
 
   // Kompozisyon giris
   compositionInput: string;
@@ -86,6 +93,10 @@ export interface SekilSessionState {
 
   // Render
   internalPrompt: string | null;
+
+  // Karakter & Kitap
+  characterIds: string | null;
+  bookPageId: string | null;
 
   // Ilerleme
   currentPhase: string;
@@ -278,6 +289,170 @@ export interface GeminiImageResult {
 export interface SekilImageInput {
   base64: string;
   mimeType: string;
+}
+
+// --- Character System ---
+
+export interface CharacterPhysicalTraits {
+  hair: string;
+  hairColor?: string;
+  eyeColor?: string;
+  skinTone?: string;
+  height?: string;
+  headRatio?: string; // e.g. "3.5 heads tall"
+  distinguishingFeatures?: string[];
+}
+
+export interface CharacterClothing {
+  top?: string;
+  topColor?: string;
+  bottom?: string;
+  bottomColor?: string;
+  shoes?: string;
+  shoesColor?: string;
+  additional?: string;
+}
+
+export interface SekilCharacterData {
+  id: string;
+  projectId: string;
+  name: string;
+  ageRange?: string | null;
+  gender?: string | null;
+  physicalTraits?: CharacterPhysicalTraits | null;
+  clothing?: CharacterClothing | null;
+  accessories?: string[] | null;
+  personality?: string | null;
+  sheetFront?: string | null;
+  sheetThreeQ?: string | null;
+  sheetProfile?: string | null;
+  sheetExpressions?: string | null;
+  colorPalette?: string[] | null;
+  promptFragment?: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface CharacterCreateInput {
+  projectId: string;
+  name: string;
+  ageRange?: string;
+  gender?: string;
+  physicalTraits?: CharacterPhysicalTraits;
+  clothing?: CharacterClothing;
+  accessories?: string[];
+  personality?: string;
+  colorPalette?: string[];
+}
+
+export interface CharacterReference {
+  image: string; // base64
+  description: string;
+}
+
+// --- Style Profile ---
+
+export interface SekilStyleProfileData {
+  id: string;
+  projectId: string;
+  name: string;
+  baseStyleId?: string | null;
+  colorPalette?: string[] | null;
+  lineWeight?: string | null;
+  shadingStyle?: string | null;
+  backgroundStyle?: string | null;
+  texture?: string | null;
+  styleTokens?: string | null;
+  negativeTokens?: string | null;
+  referenceImage?: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface StyleProfileCreateInput {
+  projectId: string;
+  name: string;
+  baseStyleId?: string;
+  colorPalette?: string[];
+  lineWeight?: string;
+  shadingStyle?: string;
+  backgroundStyle?: string;
+  texture?: string;
+  styleTokens?: string;
+  negativeTokens?: string;
+}
+
+// --- Book Project ---
+
+export type PageStatus = 'draft' | 'generated' | 'revision' | 'approved' | 'exported';
+export type BookStatus = 'draft' | 'in_progress' | 'review' | 'completed';
+
+export interface SekilBookData {
+  id: string;
+  projectId: string;
+  title: string;
+  description?: string | null;
+  styleProfileId?: string | null;
+  printConfig?: PrintConfig | null;
+  status: BookStatus;
+  characters?: SekilCharacterData[];
+  chapters?: SekilChapterData[];
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface SekilChapterData {
+  id: string;
+  bookId: string;
+  title: string;
+  order: number;
+  pages?: SekilPageData[];
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface SekilPageData {
+  id: string;
+  chapterId: string;
+  pageNumber: number;
+  prompt?: string | null;
+  characterIds?: string[] | null;
+  status: PageStatus;
+  notes?: string | null;
+  versions?: SekilPageVersionData[];
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface SekilPageVersionData {
+  id: string;
+  pageId: string;
+  versionNumber: number;
+  imageData?: string | null;
+  imageMimeType?: string | null;
+  prompt?: string | null;
+  evalScore?: string | null;
+  revisionNote?: string | null;
+  selected: boolean;
+  createdAt: Date;
+}
+
+export interface PrintConfig {
+  dpi: number;
+  colorSpace: 'RGB' | 'CMYK';
+  bleedMm: number;
+  trimWidth: number;
+  trimHeight: number;
+  fileFormat: 'TIFF' | 'PNG' | 'PDF';
+}
+
+// --- Image Generation Options ---
+
+export interface SekilImageGenerationOptions {
+  characterRefs?: CharacterReference[];
+  styleRef?: { image: string; description: string };
+  negativePrompt?: string;
+  aspectRatio?: string;
 }
 
 // --- Assembled Prompt ---

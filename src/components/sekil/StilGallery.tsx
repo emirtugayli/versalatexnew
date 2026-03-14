@@ -57,27 +57,33 @@ export default function StilGallery({
             key={style.id}
             type="button"
             className={cn(
-              "text-left p-3 rounded-xl border transition-all space-y-1.5",
+              "text-left rounded-xl border transition-all overflow-hidden",
               selectedStyleId === style.id
                 ? "border-gray-900 bg-gray-50 ring-1 ring-gray-900"
                 : "border-gray-200 hover:border-gray-300 hover:shadow-sm"
             )}
             onClick={() => onSelect(style.id)}
           >
-            <div className="flex items-start justify-between gap-1">
-              <span className="text-xs font-medium text-gray-900 leading-snug">
-                {style.label}
-              </span>
+            <div className="relative aspect-[4/3] bg-gray-100 overflow-hidden">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={style.thumbnailPath}
+                alt={style.displayName}
+                className="absolute inset-0 w-full h-full object-cover"
+                loading="lazy"
+              />
             </div>
-            <Badge
-              variant="secondary"
-              className="text-[10px] px-1.5 py-0"
-            >
-              {CATEGORY_LABELS[style.category]}
-            </Badge>
-            <p className="text-[11px] text-gray-500 line-clamp-3">
-              {style.description_tr}
-            </p>
+            <div className="p-2.5 space-y-1">
+              <span className="text-xs font-medium text-gray-900 leading-snug block">
+                {style.displayName}
+              </span>
+              <Badge
+                variant="secondary"
+                className="text-[10px] px-1.5 py-0"
+              >
+                {CATEGORY_LABELS[style.category]}
+              </Badge>
+            </div>
           </button>
         ))}
       </div>

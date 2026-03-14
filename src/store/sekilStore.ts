@@ -8,6 +8,8 @@ import type {
   CVPData,
   EvalResult,
   GroaResult,
+  SekilCharacterData,
+  SekilStyleProfileData,
 } from "@/lib/sekil/types";
 
 // --- FlowState ---
@@ -62,6 +64,13 @@ export interface SekilStore {
   // Style mismatch
   styleMismatchWarning: string | null;
 
+  // Character system
+  selectedCharacters: SekilCharacterData[];
+  selectedCharacterIds: string[];
+
+  // Style profile
+  activeStyleProfile: SekilStyleProfileData | null;
+
   // UI
   loading: boolean;
   error: string | null;
@@ -97,7 +106,18 @@ export interface SekilStore {
   setError: (e: string | null) => void;
   addTokens: (input: number, output: number) => void;
 
+  // Character actions
+  setSelectedCharacters: (chars: SekilCharacterData[]) => void;
+  setSelectedCharacterIds: (ids: string[]) => void;
+  toggleCharacter: (char: SekilCharacterData) => void;
+
+  // Style profile actions
+  setActiveStyleProfile: (profile: SekilStyleProfileData | null) => void;
+
   resetForNewRender: () => void;
+  resetFromAnalyze: () => void;
+  resetFromRender: () => void;
+  updateSessionConfig: (updates: Partial<SekilSessionState>) => void;
   resetStore: () => void;
 }
 
@@ -128,6 +148,10 @@ const initialState = {
   groaReferenceMimeType: null,
 
   styleMismatchWarning: null,
+
+  selectedCharacters: [],
+  selectedCharacterIds: [],
+  activeStyleProfile: null,
 
   loading: false,
   error: null,
@@ -180,6 +204,31 @@ export const useSekilStore = create<SekilStore>((set) => ({
       totalOutputTokens: state.totalOutputTokens + output,
     })),
 
+  // Character actions
+  setSelectedCharacters: (chars) => set({
+    selectedCharacters: chars,
+    selectedCharacterIds: chars.map((c) => c.id),
+  }),
+  setSelectedCharacterIds: (ids) => set({ selectedCharacterIds: ids }),
+  toggleCharacter: (char) =>
+    set((state) => {
+      const exists = state.selectedCharacterIds.includes(char.id);
+      if (exists) {
+        return {
+          selectedCharacters: state.selectedCharacters.filter((c) => c.id !== char.id),
+          selectedCharacterIds: state.selectedCharacterIds.filter((id) => id !== char.id),
+        };
+      }
+      if (state.selectedCharacterIds.length >= 4) return state;
+      return {
+        selectedCharacters: [...state.selectedCharacters, char],
+        selectedCharacterIds: [...state.selectedCharacterIds, char.id],
+      };
+    }),
+
+  // Style profile actions
+  setActiveStyleProfile: (profile) => set({ activeStyleProfile: profile }),
+
   resetForNewRender: () =>
     set({
       renderedImageId: null,
@@ -191,6 +240,41 @@ export const useSekilStore = create<SekilStore>((set) => ({
       groaReferenceMimeType: null,
       flowState: "ANALYSIS_DONE",
     }),
+
+  resetFromAnalyze: () =>
+    set({
+      analysis: null,
+      experimentCheckPassed: null,
+      cvpVariants: null,
+      selectedVariant: null,
+      renderedImageId: null,
+      renderedImageData: null,
+      renderedImageMimeType: null,
+      evalResult: null,
+      groaResult: null,
+      groaReferenceBase64: null,
+      groaReferenceMimeType: null,
+      styleMismatchWarning: null,
+      flowState: "READY",
+    }),
+
+  resetFromRender: () =>
+    set((state) => ({
+      renderedImageId: null,
+      renderedImageData: null,
+      renderedImageMimeType: null,
+      evalResult: null,
+      groaResult: null,
+      groaReferenceBase64: null,
+      groaReferenceMimeType: null,
+      styleMismatchWarning: null,
+      flowState: state.selectedVariant ? "CVP_READY" : state.cvpVariants ? "SELECTING_VARIANT" : state.analysis ? "ANALYSIS_DONE" : "READY",
+    })),
+
+  updateSessionConfig: (updates) =>
+    set((state) => ({
+      session: state.session ? { ...state.session, ...updates } : null,
+    })),
 
   resetStore: () => set(initialState),
 }));

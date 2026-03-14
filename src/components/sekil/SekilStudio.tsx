@@ -1,14 +1,13 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
+import { useRouter } from "next/navigation";
 import { useSekilStore, type SekilFlowState } from "@/store/sekilStore";
 import type { SekilSessionState } from "@/lib/sekil/types";
 import AppHeader from "@/components/layout/AppHeader";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
-import CompositionPanel from "./CompositionPanel";
+import StudioConfigPanel from "./StudioConfigPanel";
 import AnalysisView from "./AnalysisView";
 import CVPSelector from "./CVPSelector";
 import RenderView from "./RenderView";
@@ -16,24 +15,11 @@ import EvalPanel from "./EvalPanel";
 import GroaPanel from "./GroaPanel";
 import ActionBar from "./ActionBar";
 import StyleMismatchDialog from "./StyleMismatchDialog";
-import { Loader2 } from "lucide-react";
+import { Loader2, ArrowLeft, X } from "lucide-react";
 
 interface SekilStudioProps {
   session: SekilSessionState;
 }
-
-const TEXT_POLICY_LABELS: Record<string, string> = {
-  NO_TEXT: "Yazısız",
-  SHORT_LABEL: "Kısa Etiket",
-  INSTRUCTION: "Yönerge",
-};
-
-const LEVEL_LABELS: Record<string, string> = {
-  ANAOKULU: "Anaokulu",
-  ILKOKUL: "İlkokul",
-  ORTAOKUL: "Ortaokul",
-  LISE: "Lise",
-};
 
 const FLOW_STATES_ORDER: SekilFlowState[] = [
   "READY",
@@ -55,8 +41,17 @@ function flowStateGte(current: SekilFlowState, target: SekilFlowState): boolean 
 }
 
 export default function SekilStudio({ session }: SekilStudioProps) {
+  const router = useRouter();
   const flowState = useSekilStore((s) => s.flowState);
   const error = useSekilStore((s) => s.error);
+
+  // Refs for auto-scroll
+  const analysisRef = useRef<HTMLDivElement>(null);
+  const cvpRef = useRef<HTMLDivElement>(null);
+  const renderRef = useRef<HTMLDivElement>(null);
+  const evalRef = useRef<HTMLDivElement>(null);
+  const groaRef = useRef<HTMLDivElement>(null);
+
   const cvpVariants = useSekilStore((s) => s.cvpVariants);
   const analysis = useSekilStore((s) => s.analysis);
   const evalResult = useSekilStore((s) => s.evalResult);
@@ -181,15 +176,36 @@ export default function SekilStudio({ session }: SekilStudioProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session.id]);
 
+  // Auto-scroll when new panels appear
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (flowState === "ANALYSIS_DONE" && analysisRef.current) {
+        analysisRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else if (flowState === "SELECTING_VARIANT" && cvpRef.current) {
+        cvpRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else if (flowState === "RENDERED" && renderRef.current) {
+        renderRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else if (flowState === "EVALUATED" && evalRef.current) {
+        evalRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else if (flowState === "GROA_DONE" && groaRef.current) {
+        groaRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }, 100);
+    return () => clearTimeout(timer);
+  }, [flowState]);
+
   // Inline analyze handler for the prominent button
   async function handleInlineAnalyze() {
+    const currentSession = useSekilStore.getState().session;
+    if (!currentSession) return;
+
     setLoading(true);
     setError(null);
     setFlowState("ANALYZING");
 
     try {
       const body: Record<string, string | undefined> = {};
-      if (session.compositionInput === "TEXT") {
+      if (currentSession.compositionInput === "TEXT") {
         body.text = inputText;
       } else {
         body.imageData = inputImageBase64 ?? undefined;
@@ -229,9 +245,10 @@ export default function SekilStudio({ session }: SekilStudioProps) {
     }
   }
 
+  const currentSession = useSekilStore((s) => s.session);
   const canAnalyze =
     flowState === "READY" &&
-    (session.compositionInput === "TEXT"
+    ((currentSession?.compositionInput ?? session.compositionInput) === "TEXT"
       ? inputText.trim().length > 0
       : !!inputImageBase64);
 
@@ -249,94 +266,79 @@ export default function SekilStudio({ session }: SekilStudioProps) {
     <div className="flex flex-col h-screen overflow-hidden bg-white">
       {/* Header */}
       <AppHeader>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="h-7 w-7 rounded-lg"
+          onClick={() => router.back()}
+        >
+          <ArrowLeft className="h-4 w-4" />
+        </Button>
         <span className="text-xs text-gray-500 font-mono">
           {session.id.slice(0, 8)}...
         </span>
-        <Badge variant="secondary" className="text-xs">
-          {LEVEL_LABELS[session.level] ?? session.level}
-        </Badge>
-        <Badge variant="outline" className="text-xs">
-          {session.subjectLabel}
-        </Badge>
       </AppHeader>
-
-      {/* Config summary bar */}
-      <div className="px-6 py-2 border-b bg-gray-50/50 flex items-center gap-2 flex-wrap">
-        <Badge variant="outline" className="text-xs">
-          {TEXT_POLICY_LABELS[session.textPolicy] ?? session.textPolicy}
-        </Badge>
-        <Badge variant="outline" className="text-xs">
-          {session.aspectRatio}
-        </Badge>
-        <Badge variant="outline" className="text-xs">
-          {session.layoutType}
-        </Badge>
-        <Badge variant="outline" className="text-xs">
-          {session.usage}
-        </Badge>
-        <Badge variant="outline" className="text-xs">
-          {session.compositionInput}
-        </Badge>
-        {session.selectedStyleId && (
-          <Badge variant="secondary" className="text-xs">
-            {session.selectedStyleId}
-          </Badge>
-        )}
-        {session.styleSource === "USER_PROMPT" && (
-          <Badge variant="secondary" className="text-xs">
-            Özel Prompt
-          </Badge>
-        )}
-      </div>
 
       {/* Error bar */}
       {error && (
-        <div className="px-6 py-2 bg-gray-100 text-gray-700 text-sm">
-          {error}
+        <div className="px-6 py-2 bg-red-50 text-red-700 text-sm border-l-4 border-red-400 flex items-center justify-between">
+          <span>{error}</span>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-6 w-6 text-red-500 hover:text-red-700 hover:bg-red-100 shrink-0"
+            onClick={() => setError(null)}
+          >
+            <X className="h-3.5 w-3.5" />
+          </Button>
         </div>
       )}
 
       {/* Two-panel body */}
       <div className="flex flex-1 overflow-hidden">
-        {/* Left: Composition Panel */}
-        <div className="w-[400px] border-r flex flex-col shrink-0 overflow-y-auto">
-          <CompositionPanel compositionInput={session.compositionInput} />
+        {/* Left: Settings + Input */}
+        <div className="w-[380px] border-r flex flex-col shrink-0">
+          <StudioConfigPanel sessionId={session.id} />
         </div>
 
         {/* Right: Results */}
         <div className="flex-1 flex flex-col overflow-hidden">
-          <ScrollArea className="flex-1">
-            <div className="p-6 space-y-6">
-              {showAnalysis && (
-                <>
-                  <AnalysisView />
-                  <Separator />
-                </>
-              )}
-
-              {showCVP && (
-                <>
-                  <CVPSelector sessionId={session.id} />
-                  <Separator />
-                </>
-              )}
-
+          <div className="flex-1 overflow-y-auto">
+            <div className="p-4 space-y-4">
+              {/* Render result first — most important */}
               {showRender && (
-                <>
-                  <RenderView />
-                  <Separator />
-                </>
+                <div ref={renderRef}>
+                  <RenderView sessionId={session.id} />
+                  <Separator className="mt-4" />
+                </div>
               )}
 
               {showEval && (
-                <>
+                <div ref={evalRef}>
                   <EvalPanel />
-                  <Separator />
-                </>
+                  <Separator className="mt-4" />
+                </div>
               )}
 
               {(showGroa || showGroaUpload) && (
-                <GroaPanel />
+                <div ref={groaRef}>
+                  <GroaPanel />
+                  {(showAnalysis || showCVP) && <Separator className="mt-4" />}
+                </div>
+              )}
+
+              {/* Analysis and CVP below render results */}
+              {showCVP && (
+                <div ref={cvpRef}>
+                  <CVPSelector sessionId={session.id} />
+                  <Separator className="mt-4" />
+                </div>
+              )}
+
+              {showAnalysis && (
+                <div ref={analysisRef}>
+                  <AnalysisView />
+                </div>
               )}
 
               {/* Empty state with prominent Analiz Et button */}
@@ -348,9 +350,7 @@ export default function SekilStudio({ session }: SekilStudioProps) {
                     </svg>
                   </div>
                   <p className="text-sm text-gray-500">
-                    {session.compositionInput === "TEXT"
-                      ? "Solda soru metnini girin, ardından analiz başlatın."
-                      : "Solda görsel yükleyin, ardından analiz başlatın."}
+                    Solda ayarlarınızı yapın ve metni girin, ardından analiz başlatın.
                   </p>
                   <Button
                     size="lg"
@@ -374,7 +374,7 @@ export default function SekilStudio({ session }: SekilStudioProps) {
                 </div>
               )}
             </div>
-          </ScrollArea>
+          </div>
         </div>
       </div>
 

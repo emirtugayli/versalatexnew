@@ -1,86 +1,193 @@
-import type { FazReadData, FazReadObject, FazReadRelation, SekilSessionState } from '../types';
+import type {
+  FazReadData,
+  FazReadObject,
+  FazReadRelation,
+  SekilSessionState,
+  SekilCharacterData,
+  SekilStyleProfileData,
+  SekilImageGenerationOptions,
+  CharacterReference,
+} from '../types';
 
 /**
  * Render Pipeline — Deterministik internal prompt derleme.
  * Gemini CAGIRMAZ. Sadece string birlestirme yapar.
  *
- * 03_RENDER_SCHEMA.md ve 04_RENDER_SCENE.md dosyalarindaki
- * pipeline kurallarini programatik olarak uygular.
+ * v2: Katmanlı prompt mimarisi
+ * KATMAN 1 — Karakter Kimliği (sabit)
+ * KATMAN 2 — Stil Kimliği (kitap boyunca sabit)
+ * KATMAN 3 — Sahne Açıklaması (her görselde değişir)
+ * KATMAN 4 — Teknik Ayarlar (otomatik)
  */
 export function compileInternalPrompt(
   session: SekilSessionState,
   analysisData: FazReadData,
-  composition?: string | null
+  composition?: string | null,
+  characters?: SekilCharacterData[],
+  styleProfile?: SekilStyleProfileData | null,
 ): string {
   const parts: string[] = [];
 
-  // 1. Perspektif kilidi
-  if (session.compositionType !== 'TYPE_SCENE') {
-    parts.push('2D flat vector illustration, straight side view');
-  } else {
-    parts.push('pedagogic scene illustration, clear readable composition');
+  // === KATMAN 1: KARAKTER KİMLİĞİ ===
+  if (characters && characters.length > 0) {
+    const characterDescs = characters
+      .filter(c => c.promptFragment)
+      .map(c => c.promptFragment!)
+      .join('\n');
+    if (characterDescs) {
+      parts.push(`[CHARACTERS]\n${characterDescs}`);
+    }
   }
 
-  // 2. Konu / Sahne aciklamasi
-  parts.push(buildSubjectDescription(analysisData));
+  // === KATMAN 2: STİL KİMLİĞİ ===
+  const styleTokens = buildStyleTokens(session, styleProfile);
+  parts.push(`[STYLE]\n${styleTokens}`);
 
-  // 3. Object Manifest
+  // Add negative prompt if style profile has one
+  if (styleProfile?.negativeTokens) {
+    parts.push(`[NEGATIVE]\nDo NOT include: ${styleProfile.negativeTokens}`);
+  }
+
+  // === KATMAN 3: SAHNE AÇIKLAMASI ===
+  const sceneParts: string[] = [];
+
+  // Perspektif kilidi
+  if (session.compositionType !== 'TYPE_SCENE') {
+    sceneParts.push('2D flat vector illustration, straight side view');
+  } else {
+    sceneParts.push('pedagogic scene illustration, clear readable composition');
+  }
+
+  // Konu / Sahne açıklaması
+  sceneParts.push(buildSubjectDescription(analysisData));
+
+  // Object Manifest
   const manifestDesc = buildObjectManifest(analysisData.objects, analysisData.relations);
   if (manifestDesc) {
-    parts.push(manifestDesc);
+    sceneParts.push(manifestDesc);
   }
 
-  // 4. Fiziksel kanitlar (deney + kapali sistem)
+  // Fiziksel kanıtlar (deney + kapalı sistem)
   if (analysisData.sceneType === 'EXPERIMENT' && analysisData.systemType === 'CLOSED') {
-    parts.push('airtight sealed connection on ALL containers');
-    parts.push('fused glass joints, no open surfaces');
-    parts.push('gas exchange ONLY through connection tubes');
+    sceneParts.push('airtight sealed connection on ALL containers');
+    sceneParts.push('fused glass joints, no open surfaces');
+    sceneParts.push('gas exchange ONLY through connection tubes');
   }
 
-  // 5. Kompozisyon (CVP'den veya default)
+  // Kompozisyon (CVP'den veya default)
   if (composition) {
-    parts.push(composition);
+    sceneParts.push(composition);
   }
 
-  // 6. Stil token seti
-  parts.push(session.selectedStyleTokenSet || 'clean pedagogic illustration');
+  parts.push(`[SCENE]\n${sceneParts.join(', ')}`);
 
-  // 7. Arka plan
+  // === KATMAN 4: TEKNİK AYARLAR ===
+  const techParts: string[] = [];
+
+  // Arka plan
   if (session.compositionType === 'TYPE_SCENE') {
-    parts.push('contextual light background, minimal clutter, pedagogically clean');
+    techParts.push('contextual light background, minimal clutter, pedagogically clean');
   } else {
-    parts.push('pure white background, clean, isolated');
+    techParts.push('pure white background, clean, isolated');
   }
 
-  // 8. Yazi politikasi
+  // Yazı politikası
   switch (session.textPolicy) {
     case 'NO_TEXT':
-      parts.push('no text, no letters, no numbers, no labels');
+      techParts.push('no text, no letters, no numbers, no labels');
       break;
     case 'SHORT_LABEL':
-      parts.push('minimal legible short labels allowed');
+      techParts.push('minimal legible short labels allowed');
       break;
     case 'INSTRUCTION':
-      parts.push('instruction text allowed, readable, minimal');
+      techParts.push('instruction text allowed, readable, minimal');
       break;
   }
 
-  // 9. Negatifler
-  parts.push('do not mirror, do not flip horizontally');
+  // Negatifler
+  techParts.push('do not mirror, do not flip horizontally');
   if (session.compositionType !== 'TYPE_SCENE') {
-    parts.push('no 3D, no perspective, no isometric');
+    techParts.push('no 3D, no perspective, no isometric');
   }
 
-  return parts.join(', ');
+  parts.push(`[TECHNICAL]\n${techParts.join(', ')}`);
+
+  return parts.join('\n\n');
 }
 
 /**
- * FAZ-READ analizinden konu/sahne aciklamasi olustur
+ * Build image generation options with character references and style reference.
+ */
+export function buildImageGenerationOptions(
+  characters?: SekilCharacterData[],
+  styleProfile?: SekilStyleProfileData | null,
+  sessionAspectRatio?: string,
+): SekilImageGenerationOptions {
+  const options: SekilImageGenerationOptions = {};
+
+  // Character references (max 4 images from character sheets)
+  if (characters && characters.length > 0) {
+    const refs: CharacterReference[] = [];
+    for (const char of characters) {
+      if (char.sheetFront && refs.length < 4) {
+        refs.push({
+          image: char.sheetFront,
+          description: char.promptFragment || `Character: ${char.name}`,
+        });
+      }
+      if (char.sheetThreeQ && refs.length < 4) {
+        refs.push({
+          image: char.sheetThreeQ,
+          description: `${char.name} - 3/4 view`,
+        });
+      }
+    }
+    if (refs.length > 0) {
+      options.characterRefs = refs;
+    }
+  }
+
+  // Style reference
+  if (styleProfile?.referenceImage) {
+    options.styleRef = {
+      image: styleProfile.referenceImage,
+      description: styleProfile.styleTokens || styleProfile.name,
+    };
+  }
+
+  // Negative prompt from style profile
+  if (styleProfile?.negativeTokens) {
+    options.negativePrompt = styleProfile.negativeTokens;
+  }
+
+  // Aspect ratio
+  if (sessionAspectRatio && sessionAspectRatio !== 'AUTO') {
+    options.aspectRatio = sessionAspectRatio;
+  }
+
+  return options;
+}
+
+/**
+ * Build style tokens from session + optional style profile
+ */
+function buildStyleTokens(
+  session: SekilSessionState,
+  styleProfile?: SekilStyleProfileData | null,
+): string {
+  // Priority: styleProfile > session style tokens > default
+  if (styleProfile?.styleTokens) {
+    return styleProfile.styleTokens;
+  }
+  return session.selectedStyleTokenSet || 'clean pedagogic illustration';
+}
+
+/**
+ * FAZ-READ analizinden konu/sahne açıklaması oluştur
  */
 function buildSubjectDescription(analysis: FazReadData): string {
   const segments: string[] = [];
 
-  // Sahne tipi
   const sceneMap: Record<string, string> = {
     'EXPERIMENT': 'scientific experiment setup',
     'GEOMETRIC': 'geometric diagram',
@@ -91,7 +198,6 @@ function buildSubjectDescription(analysis: FazReadData): string {
   };
   segments.push(sceneMap[analysis.sceneType] || 'educational illustration');
 
-  // Nesneler listesi
   if (analysis.objects.length > 0) {
     const objectDescs = analysis.objects.map(obj => {
       let desc = obj.name;
@@ -102,13 +208,11 @@ function buildSubjectDescription(analysis: FazReadData): string {
     segments.push(`containing: ${objectDescs.join(', ')}`);
   }
 
-  // Iliskiler
   if (analysis.relations.length > 0) {
     const relDescs = analysis.relations.map(rel => rel.description);
     segments.push(`relationships: ${relDescs.join('; ')}`);
   }
 
-  // Yonlendirme
   if (analysis.orientation) {
     if (analysis.orientation.viewerLeft) {
       segments.push(`viewer left: ${analysis.orientation.viewerLeft}`);
@@ -118,7 +222,6 @@ function buildSubjectDescription(analysis: FazReadData): string {
     }
   }
 
-  // Olcek kurallari
   if (analysis.scaleRules && analysis.scaleRules.length > 0) {
     segments.push(`scale rules: ${analysis.scaleRules.join(', ')}`);
   }
@@ -127,7 +230,7 @@ function buildSubjectDescription(analysis: FazReadData): string {
 }
 
 /**
- * Nesne manifesti: adet/yon/olcek kilidi
+ * Nesne manifesti: adet/yön/ölçek kilidi
  */
 function buildObjectManifest(
   objects: FazReadObject[],
@@ -137,20 +240,17 @@ function buildObjectManifest(
 
   const parts: string[] = [];
 
-  // Nesne adetleri (hard-lock)
   const counts = objects.map(obj =>
     `exactly ${obj.count} ${obj.name}${obj.count > 1 ? 's' : ''}`
   );
   parts.push(`object count lock: ${counts.join(', ')}`);
 
-  // Yonler
   const directional = relations.filter(r => r.direction && r.direction !== 'NONE');
   if (directional.length > 0) {
     const dirs = directional.map(r => `${r.description} (${r.direction})`);
     parts.push(`directional relationships: ${dirs.join('; ')}`);
   }
 
-  // Boyut referanslari
   const sized = objects.filter(o => o.size);
   if (sized.length > 0) {
     const sizes = sized.map(o => `${o.name}: ${o.size}`);
@@ -161,28 +261,23 @@ function buildObjectManifest(
 }
 
 /**
- * CVP atlandiginda FAZ-READ'den default kompozisyon olustur.
- * Basit bir metin aciklamasi: nesne listesi + yerlesiim + sahne tipi.
+ * CVP atlandığında FAZ-READ'den default kompozisyon oluştur.
  */
 export function buildDefaultComposition(analysisData: FazReadData): string {
   const parts: string[] = [];
 
-  // Sahne tipi
   parts.push(`Scene: ${analysisData.sceneType}`);
 
-  // Nesneler
   if (analysisData.objects.length > 0) {
     const objs = analysisData.objects.map(o => `${o.count}x ${o.name}`).join(', ');
     parts.push(`Objects: ${objs}`);
   }
 
-  // Iliskiler
   if (analysisData.relations.length > 0) {
     const rels = analysisData.relations.map(r => r.description).join('; ');
     parts.push(`Relations: ${rels}`);
   }
 
-  // Arka plan
   parts.push(`Background: ${analysisData.backgroundPolicy || 'PURE_WHITE'}`);
 
   return parts.join('. ');

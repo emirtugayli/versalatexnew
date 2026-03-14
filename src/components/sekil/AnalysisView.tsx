@@ -49,7 +49,7 @@ export default function AnalysisView() {
   const isHW = isFazHW(data);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <h3 className="text-sm font-semibold text-gray-900">Analiz Sonucu</h3>
 
       {/* Badges */}
@@ -101,7 +101,7 @@ export default function AnalysisView() {
 
       {/* Objects */}
       {data.objects.length > 0 && (
-        <div className="border border-gray-200 rounded-xl p-4 space-y-2">
+        <div className="border border-gray-200 rounded-xl p-3 space-y-1.5">
           <h4 className="text-sm font-semibold text-gray-900">Nesneler</h4>
           <div className="space-y-1.5">
             {data.objects.map((obj) => (
@@ -136,7 +136,7 @@ export default function AnalysisView() {
 
       {/* Relations */}
       {data.relations.length > 0 && (
-        <div className="border border-gray-200 rounded-xl p-4 space-y-2">
+        <div className="border border-gray-200 rounded-xl p-3 space-y-1.5">
           <h4 className="text-sm font-semibold text-gray-900">İlişkiler</h4>
           <div className="space-y-1.5">
             {data.relations.map((rel) => (
@@ -162,7 +162,7 @@ export default function AnalysisView() {
       {/* Orientation */}
       {data.orientation &&
         (data.orientation.viewerLeft || data.orientation.viewerRight) && (
-          <div className="border border-gray-200 rounded-xl p-4 space-y-2">
+          <div className="border border-gray-200 rounded-xl p-3 space-y-1.5">
             <h4 className="text-sm font-semibold text-gray-900">Yönelim</h4>
             <div className="flex gap-4 text-sm text-gray-700">
               {data.orientation.viewerLeft && (

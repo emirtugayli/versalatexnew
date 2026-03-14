@@ -113,6 +113,12 @@ export default function WorkspaceClient({ job, projectId }: WorkspaceClientProps
   const [copySuccess, setCopySuccess] = useState(false);
   const [isDragOver, setIsDragOver] = useState(false);
 
+  // InDesign export state
+  const [exportTemplates, setExportTemplates] = useState<{ id: string; name: string }[]>([]);
+  const [selectedTemplateId, setSelectedTemplateId] = useState("");
+  const [exportStartNo, setExportStartNo] = useState("1");
+  const [exporting, setExporting] = useState(false);
+
   // Store başlat
   useEffect(() => {
     resetStore();
@@ -137,6 +143,21 @@ export default function WorkspaceClient({ job, projectId }: WorkspaceClientProps
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [job.id]);
+
+  // Şablonları yükle (InDesign export için)
+  useEffect(() => {
+    fetch("/api/templates")
+      .then((r) => (r.ok ? r.json() : { templates: [] }))
+      .then((d) => {
+        const list = (d.templates ?? []).map((t: { id: string; name: string }) => ({
+          id: t.id,
+          name: t.name,
+        }));
+        setExportTemplates(list);
+        if (list.length > 0) setSelectedTemplateId(list[0].id);
+      })
+      .catch(() => {});
+  }, []);
 
   // PDF yükleme — ortak mantık
   const processFile = useCallback(async (file: File) => {
@@ -437,6 +458,37 @@ export default function WorkspaceClient({ job, projectId }: WorkspaceClientProps
       setCopySuccess(true);
       setTimeout(() => setCopySuccess(false), 2000);
     });
+  }
+
+  async function handleExportIdml() {
+    if (!selectedTemplateId || completedPages.length === 0) return;
+    setExporting(true);
+    try {
+      const startNo = parseInt(exportStartNo, 10) || 1;
+      const res = await fetch(
+        `/api/jobs/${job.id}/export-idml?templateId=${selectedTemplateId}&startNo=${startNo}`
+      );
+      if (!res.ok) {
+        const data = await res.json();
+        alert(data.error ?? "IDML oluşturulamadı.");
+        return;
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download =
+        res.headers.get("Content-Disposition")?.match(/filename="?(.+?)"?$/)?.[1] ??
+        `${job.id}_dizgi.idml`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    } catch {
+      alert("IDML indirme hatası.");
+    } finally {
+      setExporting(false);
+    }
   }
 
   const pageListItems = pdfTotalPages > 0
@@ -828,6 +880,59 @@ export default function WorkspaceClient({ job, projectId }: WorkspaceClientProps
               )}
             </div>
           </ScrollArea>
+
+          {/* InDesign Export */}
+          {exportTemplates.length > 0 && completedPages.length > 0 && (
+            <div className="border-t p-3 space-y-2 flex-shrink-0">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold text-gray-900 flex items-center gap-1.5">
+                  <FileCode className="h-3.5 w-3.5 text-gray-500" />
+                  InDesign Export
+                </span>
+                <Link href="/panel/yazi/templates" className="text-xs text-blue-600 hover:underline">
+                  Şablonlar
+                </Link>
+              </div>
+              <div className="flex gap-2 items-end">
+                <div className="flex-1 min-w-0">
+                  <select
+                    className="w-full h-8 text-xs border rounded-lg px-2 bg-white"
+                    value={selectedTemplateId}
+                    onChange={(e) => setSelectedTemplateId(e.target.value)}
+                  >
+                    {exportTemplates.map((t) => (
+                      <option key={t.id} value={t.id}>{t.name}</option>
+                    ))}
+                  </select>
+                </div>
+                <div className="w-16">
+                  <Input
+                    type="number"
+                    min={1}
+                    value={exportStartNo}
+                    onChange={(e) => setExportStartNo(e.target.value)}
+                    className="h-8 text-xs rounded-lg"
+                    title="Başlangıç soru numarası"
+                  />
+                </div>
+                <Button
+                  size="sm"
+                  onClick={handleExportIdml}
+                  disabled={exporting || !selectedTemplateId}
+                  className="bg-gray-900 text-white hover:bg-gray-800 rounded-lg h-8 text-xs"
+                >
+                  {exporting ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    "IDML İndir"
+                  )}
+                </Button>
+              </div>
+              <p className="text-[10px] text-gray-400">
+                {completedPages.length} işlenmiş sayfa · Başlangıç No: {exportStartNo}
+              </p>
+            </div>
+          )}
         </div>
       </div>
 

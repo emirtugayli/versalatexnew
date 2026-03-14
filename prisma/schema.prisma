@@ -30,6 +30,7 @@ model User {
   sekilProjects   SekilProject[]   @relation("UserSekilProjects")
   sekilSessions   SekilSession[]   @relation("UserSekilSessions")
   tokenUsages     TokenUsage[]     @relation("UserTokenUsage")
+  indesignTemplates IndesignTemplate[] @relation("UserIndesignTemplates")
 }
 
 model Project {
@@ -62,6 +63,8 @@ model Job {
   greekFontmap          Boolean  @default(false)
   pdfToplamSayfa        Int?
   status                String   @default("ACTIVE")
+  templateId            String?
+  template              IndesignTemplate? @relation("JobTemplate", fields: [templateId], references: [id])
   createdAt             DateTime @default(now())
   updatedAt             DateTime @updatedAt
   pages                 Page[]
@@ -188,6 +191,7 @@ model EditorPage {
   pageIndex     Int
   imageData     String?
   imageMimeType String?
+  contentType   String?
 
   @@unique([sessionId, pageIndex])
 }
@@ -203,7 +207,10 @@ model SekilProject {
   user      User     @relation("UserSekilProjects", fields: [userId], references: [id])
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-  sessions  SekilSession[]
+  sessions      SekilSession[]
+  characters    SekilCharacter[]
+  books         SekilBook[]
+  styleProfiles SekilStyleProfile[]
 }
 
 model SekilSession {
@@ -230,6 +237,8 @@ model SekilSession {
   selectedStyleTokenSet String?
   styleSource           String?  // SYSTEM_MENU | USER_IMAGE | USER_PROMPT
   userStylePrompt       String?
+  styleProfileId        String?  // Özel stil profili
+  styleProfile          SekilStyleProfile? @relation(fields: [styleProfileId], references: [id])
 
   // Kompozisyon giris
   compositionInput  String   // TEXT | IMAGE | HANDWRITING
@@ -249,6 +258,13 @@ model SekilSession {
 
   // Render
   internalPrompt    String?  // Gemini'ye gonderilen ic prompt
+
+  // Karakter baglantisi
+  characterIds      String?  // JSON: Bu session'daki karakter ID'leri
+
+  // Kitap sayfasi baglantisi
+  bookPageId        String?  @unique
+  bookPage          SekilPage? @relation(fields: [bookPageId], references: [id])
 
   // Ilerleme
   currentPhase      String   @default("SETUP")
@@ -290,6 +306,177 @@ model SekilImage {
 }
 
 // ============================================================
+// Sekil Engine — Character System
+// ============================================================
+
+model SekilCharacter {
+  id              String   @id @default(cuid())
+  projectId       String
+  project         SekilProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  name            String
+  ageRange        String?
+  gender          String?
+  physicalTraits  String?  // JSON: saç, göz, ten, boy vb.
+  clothing        String?  // JSON: kıyafet detayları
+  accessories     String?  // JSON: aksesuar listesi
+  personality     String?
+  sheetFront      String?  // base64: Ön görünüm görseli
+  sheetThreeQ     String?  // base64: 3/4 görünüm
+  sheetProfile    String?  // base64: Profil görünüm
+  sheetExpressions String? // base64: İfade sayfası
+  colorPalette    String?  // JSON: HEX renk kodları
+  promptFragment  String?  // Sabit karakter prompt parçası
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  books           SekilBookCharacter[]
+
+  @@index([projectId])
+}
+
+// ============================================================
+// Sekil Engine — Book Project System
+// ============================================================
+
+model SekilBook {
+  id              String   @id @default(cuid())
+  projectId       String
+  project         SekilProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  title           String
+  description     String?
+  styleProfileId  String?  @unique
+  styleProfile    SekilStyleProfile? @relation(fields: [styleProfileId], references: [id])
+  printConfig     String?  // JSON: DPI, renk uzayı, bleed, trim boyutları
+  status          String   @default("draft") // draft | in_progress | review | completed
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  characters      SekilBookCharacter[]
+  chapters        SekilChapter[]
+
+  @@index([projectId])
+}
+
+model SekilBookCharacter {
+  id          String   @id @default(cuid())
+  bookId      String
+  book        SekilBook @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  characterId String
+  character   SekilCharacter @relation(fields: [characterId], references: [id], onDelete: Cascade)
+
+  @@unique([bookId, characterId])
+}
+
+model SekilChapter {
+  id        String @id @default(cuid())
+  bookId    String
+  book      SekilBook @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  title     String
+  order     Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  pages     SekilPage[]
+
+  @@index([bookId])
+}
+
+model SekilPage {
+  id            String   @id @default(cuid())
+  chapterId     String
+  chapter       SekilChapter @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+  pageNumber    Int
+  prompt        String?
+  characterIds  String?  // JSON: Bu sayfadaki karakter ID'leri
+  status        String   @default("draft") // draft | generated | revision | approved | exported
+  notes         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  session       SekilSession?
+  versions      SekilPageVersion[]
+
+  @@index([chapterId])
+}
+
+model SekilPageVersion {
+  id            String   @id @default(cuid())
+  pageId        String
+  page          SekilPage @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  versionNumber Int
+  imageData     String?  // base64
+  imageMimeType String?
+  prompt        String?
+  evalScore     String?
+  revisionNote  String?
+  selected      Boolean  @default(false)
+  createdAt     DateTime @default(now())
+
+  @@index([pageId])
+}
+
+// ============================================================
+// Sekil Engine — Style Profile System
+// ============================================================
+
+model SekilStyleProfile {
+  id              String   @id @default(cuid())
+  projectId       String
+  project         SekilProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  name            String
+  baseStyleId     String?  // Temel alınan sistem stili (STIL_001 vb.)
+  colorPalette    String?  // JSON: Ana renk paleti HEX kodları
+  lineWeight      String?  // ince | orta | kalın
+  shadingStyle    String?  // düz | gradyan | çapraz çizgi
+  backgroundStyle String?  // detaylı | minimal | beyaz
+  texture         String?  // kağıt doku | temiz dijital | grenli
+  styleTokens     String?  // Gemini'ye gönderilecek stil token seti
+  negativeTokens  String?  // Negatif prompt
+  referenceImage  String?  // base64: Stil referans görseli
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  book            SekilBook?
+  sessions        SekilSession[]
+
+  @@index([projectId])
+}
+
+// ============================================================
+// InDesign Template System (Yazı Aracı Export)
+// ============================================================
+
+model IndesignTemplate {
+  id              String   @id @default(cuid())
+  userId          String
+  user            User     @relation("UserIndesignTemplates", fields: [userId], references: [id])
+  name            String
+  fileName        String
+
+  // Analiz sonuçları (JSON)
+  paragraphStyles Json     // [{name, selfId, group, properties}]
+  characterStyles Json     // [{name, selfId, properties}]
+  objectStyles    Json     // [{name, selfId, properties}]
+
+  // Belge ayarları
+  pageWidth       Float    // pt cinsinden
+  pageHeight      Float    // pt cinsinden
+  margins         Json     // {top, bottom, left, right, columnCount, columnGutter}
+
+  // Stil eşleştirme haritası (işlev → IDML selfId)
+  styleMapping    Json?    // {"soruNumarasi":"ParagraphStyle/02-Soru (P)", ...}
+
+  // Ham şablon dosyası (IDML = ZIP)
+  templateData    Bytes
+
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  jobs            Job[]    @relation("JobTemplate")
+
+  @@index([userId])
+}
+
+// ============================================================
 // Token Usage Tracking
 // ============================================================
 
@@ -310,4 +497,63 @@ model TokenUsage {
   @@index([userId])
   @@index([createdAt])
   @@index([module])
+}
+
+// ============================================================
+// MEB Müfredat Verileri (Arkadaş tarafından eklendi)
+// ============================================================
+
+model MebDers {
+  id        String     @id
+  dersKodu  String
+  dersAdi   String
+  kademe    String
+  createdAt DateTime   @default(now())
+  uniteler  MebUnite[]
+
+  @@unique([dersKodu, kademe])
+}
+
+model MebKazanim {
+  id           String   @id
+  konuId       String
+  kazanimKodu  String
+  kazanimMetni String
+  kazanimNo    Int
+  aciklama     String?
+  mufredatYili String
+  sinif        Int
+  dersKodu     String
+  createdAt    DateTime @default(now())
+  konu         MebKonu  @relation(fields: [konuId], references: [id], onDelete: Cascade)
+
+  @@unique([kazanimKodu, mufredatYili])
+  @@index([dersKodu, sinif, mufredatYili])
+  @@index([sinif, dersKodu])
+}
+
+model MebKonu {
+  id         String       @id
+  uniteId    String
+  konuNo     Int
+  konuAdi    String
+  createdAt  DateTime     @default(now())
+  kazanimlar MebKazanim[]
+  unite      MebUnite     @relation(fields: [uniteId], references: [id], onDelete: Cascade)
+
+  @@unique([uniteId, konuNo])
+}
+
+model MebUnite {
+  id        String    @id
+  dersId    String
+  uniteNo   Int
+  uniteAdi  String
+  sinif     Int
+  createdAt DateTime  @default(now())
+  konular   MebKonu[]
+  ders      MebDers   @relation(fields: [dersId], references: [id], onDelete: Cascade)
+
+  @@unique([dersId, sinif, uniteNo])
+  @@index([dersId, sinif])
 }
